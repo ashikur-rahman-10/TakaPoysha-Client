@@ -1,0 +1,341 @@
+import React, { useCallback, useEffect, useState } from "react";
+import { FaEdit, FaRedo, FaTrash, FaTrashRestore } from "react-icons/fa";
+import toast from "react-hot-toast";
+import EditEntryModal from "../../Components/EditEntryModal";
+import api, { getErrorMessage } from "../../services/api";
+import useSite from "../../Hooks/useSite";
+import { monthRange } from "../../utils/dates";
+
+const PAGE_SIZE = 50;
+const TYPE_BADGE = { expense: "badge-error", income: "badge-success", withdrawal: "badge-info", inflow: "badge-warning", lend: "badge-neutral", repay_in: "badge-neutral", borrow: "badge-neutral", repay_out: "badge-neutral" };
+const TYPE_LABEL = { expense: "expense", income: "income", withdrawal: "withdrawal", inflow: "otherCashIn", lend: "loanGiven", repay_in: "loanBack", borrow: "loanTaken", repay_out: "loanRepaid" };
+
+const EntriesPage = () => {
+    const { L, today, categories, activeCategories, categoryById, sourceById, fmt, fmtDate, settings } = useSite();
+    const showTags = !!settings?.extraFields?.tags;
+    const showPayment = !!settings?.extraFields?.paymentMethod;
+    const paymentMethods = settings?.paymentMethods || [];
+    const [filters, setFilters] = useState({ ...monthRange(today), type: "", categoryId: "", q: "", tag: "", paymentMethod: "", deleted: false });
+    const [selected, setSelected] = useState(() => new Set());
+    const [bulk, setBulk] = useState({ action: "setCategory", value: "" });
+    const [applying, setApplying] = useState(false);
+    const [page, setPage] = useState(1);
+    const [data, setData] = useState({ items: [], total: 0, totals: { expense: 0, income: 0, withdrawal: 0, inflow: 0 } });
+    const [loading, setLoading] = useState(true);
+    const [editing, setEditing] = useState(null);
+
+    const load = useCallback(async () => {
+        setLoading(true);
+        try {
+            const params = { page, limit: PAGE_SIZE, from: filters.from, to: filters.to };
+            if (filters.type) params.type = filters.type;
+            if (filters.categoryId) params.categoryId = filters.categoryId;
+            if (filters.q) params.q = filters.q;
+            if (filters.tag) params.tag = filters.tag.trim().replace(/^#/, "");
+            if (filters.paymentMethod) params.paymentMethod = filters.paymentMethod;
+            if (filters.deleted) params.deleted = "1";
+            const res = await api.get("/entries", { params });
+            setData(res.data.data);
+            setSelected(new Set()); // a new list: the old selection no longer applies
+        } catch (err) {
+            toast.error(getErrorMessage(err));
+        } finally {
+            setLoading(false);
+        }
+    }, [filters, page]);
+
+    useEffect(() => {
+        load();
+    }, [load]);
+
+    const setFilter = (key, value) => {
+        setPage(1);
+        setFilters((f) => ({ ...f, [key]: value }));
+    };
+
+    const onDelete = async (entry) => {
+        if (!window.confirm(L.confirmDelete)) return;
+        try {
+            await api.delete(`/entries/${entry._id}`);
+            toast.success(L.deletedMsg);
+            load();
+        } catch (err) {
+            toast.error(getErrorMessage(err));
+        }
+    };
+
+    const onRestore = async (entry) => {
+        try {
+            await api.post(`/entries/${entry._id}/restore`);
+            toast.success(L.restored);
+            load();
+        } catch (err) {
+            toast.error(getErrorMessage(err));
+        }
+    };
+
+    const toggle = (id) =>
+        setSelected((prev) => {
+            const next = new Set(prev);
+            if (next.has(id)) next.delete(id);
+            else next.add(id);
+            return next;
+        });
+    const allOnPage = data.items.length > 0 && data.items.every((e) => selected.has(e._id));
+    const toggleAll = () => setSelected(allOnPage ? new Set() : new Set(data.items.map((e) => e._id)));
+
+    const actionKind = filters.deleted ? "restore" : bulk.action;
+    const needsValue = ["setDate", "setCategory", "addTag", "setPayment"].includes(actionKind);
+
+    const applyBulk = async () => {
+        const ids = [...selected];
+        if (ids.length === 0) return;
+        if (actionKind === "delete" && !window.confirm(L.bulkConfirmDelete.replace("{n}", ids.length))) return;
+        if (needsValue && !bulk.value) return toast.error(L.bulkAction);
+        setApplying(true);
+        try {
+            const res = await api.post("/entries/bulk-update", { ids, action: actionKind, value: bulk.value });
+            toast.success(L.bulkDone.replace("{n}", res.data.data.changed));
+            setBulk((b) => ({ ...b, value: "" }));
+            await load();
+        } catch (err) {
+            toast.error(getErrorMessage(err));
+        } finally {
+            setApplying(false);
+        }
+    };
+
+    const pages = Math.max(Math.ceil(data.total / PAGE_SIZE), 1);
+
+    return (
+        <div className="space-y-3">
+            <div className="bg-base-100 border border-base-300 rounded-box p-3 flex flex-wrap items-end gap-3">
+                <label className="form-control">
+                    <span className="label-text mb-1">{L.from}</span>
+                    <input type="date" className="input input-bordered input-sm" value={filters.from} onChange={(e) => setFilter("from", e.target.value)} />
+                </label>
+                <label className="form-control">
+                    <span className="label-text mb-1">{L.to}</span>
+                    <input type="date" className="input input-bordered input-sm" value={filters.to} onChange={(e) => setFilter("to", e.target.value)} />
+                </label>
+                <label className="form-control">
+                    <span className="label-text mb-1">{L.type}</span>
+                    <select className="select select-bordered select-sm" value={filters.type} onChange={(e) => setFilter("type", e.target.value)}>
+                        <option value="">{L.all}</option>
+                        <option value="expense">{L.expense}</option>
+                        <option value="income">{L.income}</option>
+                        <option value="withdrawal">{L.withdrawal}</option>
+                        <option value="inflow">{L.otherCashIn}</option>
+                        <option value="loan">{L.loan}</option>
+                    </select>
+                </label>
+                <label className="form-control">
+                    <span className="label-text mb-1">{L.category}</span>
+                    <select className="select select-bordered select-sm" value={filters.categoryId} onChange={(e) => setFilter("categoryId", e.target.value)}>
+                        <option value="">{L.all}</option>
+                        {categories.map((c) => (
+                            <option key={c._id} value={c._id}>
+                                {c.name}
+                            </option>
+                        ))}
+                    </select>
+                </label>
+                <label className="form-control">
+                    <span className="label-text mb-1">{L.search}</span>
+                    <input className="input input-bordered input-sm" value={filters.q} onChange={(e) => setFilter("q", e.target.value)} />
+                </label>
+                {showTags && (
+                    <label className="form-control">
+                        <span className="label-text mb-1">{L.filterTag}</span>
+                        <input className="input input-bordered input-sm w-32" value={filters.tag} onChange={(e) => setFilter("tag", e.target.value)} />
+                    </label>
+                )}
+                {showPayment && (
+                    <label className="form-control">
+                        <span className="label-text mb-1">{L.filterPayment}</span>
+                        <select className="select select-bordered select-sm" value={filters.paymentMethod} onChange={(e) => setFilter("paymentMethod", e.target.value)}>
+                            <option value="">{L.all}</option>
+                            {paymentMethods.map((m) => (
+                                <option key={m} value={m}>
+                                    {m}
+                                </option>
+                            ))}
+                        </select>
+                    </label>
+                )}
+                <label className="label cursor-pointer gap-2">
+                    <span className="label-text">{L.showTrash}</span>
+                    <input type="checkbox" className="checkbox checkbox-sm" checked={filters.deleted} onChange={(e) => setFilter("deleted", e.target.checked)} />
+                </label>
+            </div>
+
+            <div className="flex flex-wrap gap-4 text-sm px-1">
+                <span>
+                    {L.entriesTotal}: <b>{fmt(data.total)}</b>
+                </span>
+                <span>
+                    {L.income}: <b className="text-success">{fmt(data.totals.income)}</b>
+                </span>
+                <span>
+                    {L.expense}: <b className="text-error">{fmt(data.totals.expense)}</b>
+                </span>
+                <span>
+                    {L.withdrawal}: <b>{fmt(data.totals.withdrawal)}</b>
+                </span>
+                <span>
+                    {L.otherCashIn}: <b>{fmt(data.totals.inflow)}</b>
+                </span>
+            </div>
+
+            {selected.size > 0 && (
+                <div className="sticky top-14 z-10 bg-base-100 border border-primary/50 rounded-box p-2 flex flex-wrap items-center gap-2 shadow">
+                    <span className="font-semibold">{L.selectedCount.replace("{n}", selected.size)}</span>
+                    {!filters.deleted && (
+                        <select className="select select-bordered select-sm" aria-label={L.bulkAction} value={bulk.action} onChange={(e) => setBulk({ action: e.target.value, value: "" })}>
+                            <option value="setCategory">{L.bulkSetCategory}</option>
+                            <option value="setDate">{L.bulkSetDate}</option>
+                            {showTags && <option value="addTag">{L.bulkAddTag}</option>}
+                            {showPayment && <option value="setPayment">{L.bulkSetPayment}</option>}
+                            <option value="delete">{L.bulkDelete}</option>
+                        </select>
+                    )}
+                    {filters.deleted && <span>{L.bulkRestore}</span>}
+                    {actionKind === "setCategory" && (
+                        <>
+                            <select className="select select-bordered select-sm" value={bulk.value} onChange={(e) => setBulk({ ...bulk, value: e.target.value })}>
+                                <option value="">{L.selectCategory}</option>
+                                {activeCategories.map((c) => (
+                                    <option key={c._id} value={c._id}>
+                                        {c.name}
+                                    </option>
+                                ))}
+                            </select>
+                            <span className="text-xs opacity-60">{L.bulkCategoryNote}</span>
+                        </>
+                    )}
+                    {actionKind === "setDate" && <input type="date" className="input input-bordered input-sm" value={bulk.value} onChange={(e) => setBulk({ ...bulk, value: e.target.value })} />}
+                    {actionKind === "addTag" && <input className="input input-bordered input-sm w-32" placeholder={L.tag} value={bulk.value} onChange={(e) => setBulk({ ...bulk, value: e.target.value })} />}
+                    {actionKind === "setPayment" && (
+                        <select className="select select-bordered select-sm" value={bulk.value} onChange={(e) => setBulk({ ...bulk, value: e.target.value })}>
+                            <option value="">{L.selectPayment}</option>
+                            {paymentMethods.map((m) => (
+                                <option key={m} value={m}>
+                                    {m}
+                                </option>
+                            ))}
+                        </select>
+                    )}
+                    <button type="button" className={`btn btn-sm ${actionKind === "delete" ? "btn-error" : "btn-primary"}`} disabled={applying} onClick={applyBulk}>
+                        {applying ? <span className="loading loading-spinner loading-xs"></span> : L.bulkApply}
+                    </button>
+                    <button type="button" className="btn btn-ghost btn-sm ml-auto" onClick={() => setSelected(new Set())}>
+                        {L.clearSelection}
+                    </button>
+                </div>
+            )}
+
+            <div className="overflow-x-auto bg-base-100 border border-base-300 rounded-box">
+                <table className="xl-table min-w-[640px]">
+                    <thead>
+                        <tr>
+                            <th className="w-8">
+                                <input type="checkbox" className="checkbox checkbox-xs" aria-label={L.selectAllPage} title={L.selectAllPage} checked={allOnPage} onChange={toggleAll} />
+                            </th>
+                            <th>{L.date}</th>
+                            <th>{L.type}</th>
+                            <th>
+                                {L.category} / {L.source}
+                            </th>
+                            <th>{L.description}</th>
+                            {showTags && <th>{L.tagsField}</th>}
+                            {showPayment && <th>{L.paymentMethodField}</th>}
+                            <th>{L.amount}</th>
+                            <th className="w-24">{L.actions}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {loading && (
+                            <tr>
+                                <td colSpan={7 + (showTags ? 1 : 0) + (showPayment ? 1 : 0)} className="text-center py-6">
+                                    <span className="loading loading-spinner text-primary"></span>
+                                </td>
+                            </tr>
+                        )}
+                        {!loading && data.items.length === 0 && (
+                            <tr>
+                                <td colSpan={7 + (showTags ? 1 : 0) + (showPayment ? 1 : 0)} className="text-center py-6 opacity-60">
+                                    {L.noData}
+                                </td>
+                            </tr>
+                        )}
+                        {!loading &&
+                            data.items.map((e) => {
+                                const isLoanRow = !!e.person;
+                                const ref = e.type === "expense" ? categoryById[e.categoryId] : e.type === "withdrawal" || isLoanRow ? null : sourceById[e.sourceId];
+                                return (
+                                    <tr key={e._id} className={selected.has(e._id) ? "!bg-primary/10" : ""}>
+                                        <td className="text-center">
+                                            <input type="checkbox" className="checkbox checkbox-xs" aria-label={L.selectedCount.replace("{n}", 1)} checked={selected.has(e._id)} onChange={() => toggle(e._id)} />
+                                        </td>
+                                        <td className="whitespace-nowrap">{fmtDate(e.dateKey)}</td>
+                                        <td className="text-center">
+                                            <span className={`badge badge-sm ${TYPE_BADGE[e.type]}`}>{TYPE_LABEL[e.type] ? L[TYPE_LABEL[e.type]] : e.type}</span>
+                                        </td>
+                                        <td style={{ backgroundColor: ref ? `${ref.color}33` : undefined }}>{isLoanRow ? e.person : ref?.name || "-"}</td>
+                                        <td>
+                                            {e.recurringId && <FaRedo className="inline mr-1 opacity-50 text-[10px]" title={L.autoBadge}></FaRedo>}
+                                            {e.description}
+                                        </td>
+                                        {showTags && <td className="text-xs">{(e.tags || []).map((t) => `#${t}`).join(" ")}</td>}
+                                        {showPayment && <td className="text-xs">{e.paymentMethod}</td>}
+                                        <td className="xl-num">{fmt(e.amount)}</td>
+                                        <td>
+                                            <div className="flex gap-1 justify-center">
+                                                {filters.deleted ? (
+                                                    <button type="button" className="btn btn-ghost btn-xs" title={L.restore} onClick={() => onRestore(e)}>
+                                                        <FaTrashRestore></FaTrashRestore>
+                                                    </button>
+                                                ) : (
+                                                    <>
+                                                        <button type="button" className="btn btn-ghost btn-xs" title={L.edit} onClick={() => setEditing(e)}>
+                                                            <FaEdit></FaEdit>
+                                                        </button>
+                                                        <button type="button" className="btn btn-ghost btn-xs text-error" title={L.delete} onClick={() => onDelete(e)}>
+                                                            <FaTrash></FaTrash>
+                                                        </button>
+                                                    </>
+                                                )}
+                                            </div>
+                                        </td>
+                                    </tr>
+                                );
+                            })}
+                    </tbody>
+                </table>
+            </div>
+
+            <div className="flex items-center justify-center gap-2">
+                <button type="button" className="btn btn-sm btn-outline" disabled={page <= 1} onClick={() => setPage(page - 1)}>
+                    {L.prev}
+                </button>
+                <span>
+                    {L.page} {fmt(page)} / {fmt(pages)}
+                </span>
+                <button type="button" className="btn btn-sm btn-outline" disabled={page >= pages} onClick={() => setPage(page + 1)}>
+                    {L.next}
+                </button>
+            </div>
+
+            <EditEntryModal
+                entry={editing}
+                onClose={() => setEditing(null)}
+                onSaved={() => {
+                    setEditing(null);
+                    load();
+                }}
+            ></EditEntryModal>
+        </div>
+    );
+};
+
+export default EntriesPage;

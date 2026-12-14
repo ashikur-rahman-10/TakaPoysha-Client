@@ -1,0 +1,61 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+    font-family: "Hind Siliguri", Arial, "Segoe UI", sans-serif;
+    font-size: 13px;
+}
+
+/* Excel-like grid. All colors are theme tokens, so Light/Dark both work. */
+.xl-table {
+    @apply w-full border-collapse text-[13px];
+}
+.xl-table th {
+    @apply bg-primary text-primary-content border border-base-300 px-2 py-1 text-center font-semibold whitespace-nowrap;
+}
+.xl-table td {
+    @apply border border-base-300 px-2 py-1 align-middle;
+}
+.xl-table tbody tr:nth-child(even) {
+    @apply bg-base-200/60;
+}
+.xl-table tbody tr:hover {
+    @apply bg-base-300/40;
+}
+.xl-num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+.xl-input {
+    @apply w-full bg-transparent px-1 py-0.5 outline-none focus:bg-base-100 focus:ring-1 focus:ring-primary rounded-sm;
+}
+
+/* Export PDF = browser print (Save as PDF). Keep it clean and in color. */
+@media print {
+    @page {
+        size: A4 landscape;
+        margin: 10mm;
+    }
+    * {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+    body {
+        background: #fff;
+    }
+    .drawer-content {
+        background: #fff !important;
+    }
+}
+
+/* Logo: the dark-theme image is only shown in the Dark theme (no flash, no JS) */
+.logo-dark {
+    display: none;
+}
+[data-theme="dark"] .logo-dark {
+    display: block;
+}
+[data-theme="dark"] .logo-light {
+    display: none;
+}
