@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Link, NavLink, Outlet } from "react-router-dom";
-import { FaBars, FaCalendarAlt, FaChartPie, FaCog, FaHandHoldingUsd, FaListUl, FaPlusCircle, FaSignOutAlt, FaTable } from "react-icons/fa";
+import { FaBars, FaCalendarAlt, FaChartPie, FaCog, FaInfoCircle, FaHandHoldingUsd, FaListUl, FaPlusCircle, FaSignOutAlt, FaTable } from "react-icons/fa";
 import BrandLogo from "./BrandLogo";
 import ThemeToggle from "./ThemeToggle";
 import LanguageToggle from "./LanguageToggle";
@@ -31,6 +31,7 @@ const Layout = () => {
         { to: "/loans", label: L.loans, icon: <FaHandHoldingUsd></FaHandHoldingUsd> },
         { to: "/entries", label: L.entries, icon: <FaListUl></FaListUl> },
         { to: "/settings", label: L.settings, icon: <FaCog></FaCog> },
+        { to: "/about", label: L.about, icon: <FaInfoCircle></FaInfoCircle> },
     ];
 
     const closeDrawer = () => {

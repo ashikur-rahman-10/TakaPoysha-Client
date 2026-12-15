@@ -3,6 +3,7 @@ const bn = {
     addEntry: "এন্ট্রি দিন",
     entries: "এন্ট্রি তালিকা",
     settings: "সেটিংস",
+    about: "সম্পর্কে",
     logout: "লগআউট",
     save: "সেভ",
     cancel: "বাতিল",

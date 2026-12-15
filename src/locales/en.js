@@ -4,6 +4,7 @@ const en = {
     addEntry: "Add Entry",
     entries: "Entries",
     settings: "Settings",
+    about: "About",
     logout: "Logout",
     // common
     save: "Save",

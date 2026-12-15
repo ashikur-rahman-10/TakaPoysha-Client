@@ -7,6 +7,7 @@ import Login from "./pages/Login/Login";
 import EntryPage from "./pages/EntryPage/EntryPage";
 import EntriesPage from "./pages/EntriesPage/EntriesPage";
 import Settings from "./pages/Settings/Settings";
+import About from "./pages/About/About";
 import MonthReport from "./pages/MonthReport/MonthReport";
 import YearReport from "./pages/YearReport/YearReport";
 import Dashboard from "./pages/Dashboard/Dashboard";
@@ -32,6 +33,7 @@ const App = () => {
                     <Route path="loans" element={<LoansPage></LoansPage>}></Route>
                     <Route path="entries" element={<EntriesPage></EntriesPage>}></Route>
                     <Route path="settings" element={<Settings></Settings>}></Route>
+                    <Route path="about" element={<About></About>}></Route>
                 </Route>
                 <Route path="*" element={<Navigate to="/" replace></Navigate>}></Route>
             </Routes>
