@@ -4,7 +4,7 @@ Same UI, same code. The web app is wrapped in an Android app with Capacitor, so 
 
 ## What is already done in the code
 - Capacitor config (`capacitor.config.json`, app id `com.takapoysha.app`).
-- Google sign-in uses the native Google account picker inside the app (the popup does not work in an app). Email and password login works as before.
+- Email and password login works. The Google button is hidden in the app (the popup does not work in a WebView).
 - Backup (.json) and Excel files open the Android share sheet (Save to Drive / Files, WhatsApp, e-mail), because a WebView cannot download files.
 - Phone back button goes back in the app and closes it on the first screen.
 - The service worker is switched off inside the app (the app already holds its own files).
@@ -29,20 +29,8 @@ npm run android:sync     # every time after you change the app
 npm run android:open     # opens Android Studio -> Run
 ```
 
-## Google sign-in inside the app (one time)
-Email login works without this. For the Google button:
-1. Make a fixed signing key (once) and keep the file safe:
-   ```
-   keytool -genkey -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
-   keytool -list -v -keystore debug.keystore -alias androiddebugkey -storepass android
-   ```
-   The second command prints the SHA-1. Copy it.
-2. Firebase Console -> Project settings -> Your apps -> Add app -> Android. Package name: `com.takapoysha.app`. Paste the SHA-1. Download `google-services.json`.
-3. Firebase Console -> Authentication -> Sign-in method: Google must be enabled.
-4. GitHub secrets: `GOOGLE_SERVICES_JSON` = the file as base64 (`base64 -w0 google-services.json`), and `DEBUG_KEYSTORE_BASE64` = `base64 -w0 debug.keystore`. Run the workflow again.
-   (On your own computer instead: put `google-services.json` in `android/app/` and use the same keystore as `~/.android/debug.keystore`.)
-
-Never commit `google-services.json` or the keystore to a public repo.
+## Login in the app
+Email and password login works. The Google button is hidden inside the app for now: the native Google plugin needs a Firebase `google-services.json`, and without that file the app closes at start. It can be added later as a separate step.
 
 ## Not done yet / limits
 - Print (the Print button) does not work in the app. Use Excel export.

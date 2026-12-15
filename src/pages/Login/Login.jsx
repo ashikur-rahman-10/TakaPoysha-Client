@@ -3,6 +3,7 @@ import { useForm } from "react-hook-form";
 import toast from "react-hot-toast";
 import { useLocation, useNavigate } from "react-router-dom";
 import GoogleSignIn from "../../Components/GoogleSignIn";
+import { isNative } from "../../utils/platform";
 import BrandLogo from "../../Components/BrandLogo";
 import ThemeToggle from "../../Components/ThemeToggle";
 import LanguageToggle from "../../Components/LanguageToggle";
@@ -83,8 +84,8 @@ const Login = () => {
                             </button>
                         </div>
                     )}
-                    <GoogleSignIn></GoogleSignIn>
-                    <div className="divider text-xs my-1">{L.orWithEmail}</div>
+                    {!isNative() && <GoogleSignIn></GoogleSignIn>}
+                    {!isNative() && <div className="divider text-xs my-1">{L.orWithEmail}</div>}
 
                     <form onSubmit={handleSubmit(onSubmit)} className="space-y-3">
                         {mode === "register" && (
