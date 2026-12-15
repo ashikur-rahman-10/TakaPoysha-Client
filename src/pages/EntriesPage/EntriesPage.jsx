@@ -11,11 +11,11 @@ const TYPE_BADGE = { expense: "badge-error", income: "badge-success", withdrawal
 const TYPE_LABEL = { expense: "expense", income: "income", withdrawal: "withdrawal", deposit: "deposit", transfer: "transfer", inflow: "otherCashIn", lend: "loanGiven", repay_in: "loanBack", borrow: "loanTaken", repay_out: "loanRepaid" };
 
 const EntriesPage = () => {
-    const { L, today, categories, activeCategories, categoryById, sourceById, fmt, fmtDate, settings, placeName, accountById, multiWallet } = useSite();
+    const { L, today, categories, sources, activeCategories, categoryById, sourceById, fmt, fmtDate, settings, placeName, accountById, multiWallet } = useSite();
     const showTags = !!settings?.extraFields?.tags;
     const showPayment = !!settings?.extraFields?.paymentMethod;
     const paymentMethods = settings?.paymentMethods || [];
-    const [filters, setFilters] = useState({ ...monthRange(today), type: "", categoryId: "", q: "", tag: "", paymentMethod: "", deleted: false });
+    const [filters, setFilters] = useState({ ...monthRange(today), type: "", refId: "", q: "", tag: "", paymentMethod: "", deleted: false });
     const [selected, setSelected] = useState(() => new Set());
     const [bulk, setBulk] = useState({ action: "setCategory", value: "" });
     const [applying, setApplying] = useState(false);
@@ -29,7 +29,11 @@ const EntriesPage = () => {
         try {
             const params = { page, limit: PAGE_SIZE, from: filters.from, to: filters.to };
             if (filters.type) params.type = filters.type;
-            if (filters.categoryId) params.categoryId = filters.categoryId;
+            if (filters.refId) {
+                // the same dropdown holds categories (expense) and sources (income / other cash in)
+                if (categoryById[filters.refId]) params.categoryId = filters.refId;
+                else params.sourceId = filters.refId;
+            }
             if (filters.q) params.q = filters.q;
             if (filters.tag) params.tag = filters.tag.trim().replace(/^#/, "");
             if (filters.paymentMethod) params.paymentMethod = filters.paymentMethod;
@@ -42,7 +46,7 @@ const EntriesPage = () => {
         } finally {
             setLoading(false);
         }
-    }, [filters, page]);
+    }, [filters, page, categoryById]);
 
     useEffect(() => {
         load();
@@ -52,6 +56,20 @@ const EntriesPage = () => {
         setPage(1);
         setFilters((f) => ({ ...f, [key]: value }));
     };
+
+    // the category / source list depends on the type, so a new type clears the old pick
+    const setType = (value) => {
+        setPage(1);
+        setFilters((f) => ({ ...f, type: value, refId: "" }));
+    };
+
+    const refGroups = {
+        expense: [{ label: L.category, items: categories }],
+        income: [{ label: L.source, items: sources.filter((x) => x.kind === "income") }],
+        inflow: [{ label: L.source, items: sources.filter((x) => x.kind === "inflow") }],
+    };
+    const refOptions = filters.type === "" ? [{ label: L.category, items: categories }, { label: L.source, items: sources }] : refGroups[filters.type] || [];
+    const refLabel = filters.type === "income" || filters.type === "inflow" ? L.source : filters.type === "" ? `${L.category} / ${L.source}` : L.category;
 
     const onDelete = async (entry) => {
         if (!window.confirm(L.confirmDelete)) return;
@@ -120,7 +138,7 @@ const EntriesPage = () => {
                 </label>
                 <label className="form-control">
                     <span className="label-text mb-1">{L.type}</span>
-                    <select className="select select-bordered select-sm" value={filters.type} onChange={(e) => setFilter("type", e.target.value)}>
+                    <select className="select select-bordered select-sm" value={filters.type} onChange={(e) => setType(e.target.value)}>
                         <option value="">{L.all}</option>
                         <option value="expense">{L.expense}</option>
                         <option value="income">{L.income}</option>
@@ -132,14 +150,26 @@ const EntriesPage = () => {
                     </select>
                 </label>
                 <label className="form-control">
-                    <span className="label-text mb-1">{L.category}</span>
-                    <select className="select select-bordered select-sm" value={filters.categoryId} onChange={(e) => setFilter("categoryId", e.target.value)}>
+                    <span className="label-text mb-1">{refLabel}</span>
+                    <select className="select select-bordered select-sm" value={filters.refId} disabled={refOptions.length === 0} onChange={(e) => setFilter("refId", e.target.value)}>
                         <option value="">{L.all}</option>
-                        {categories.map((c) => (
-                            <option key={c._id} value={c._id}>
-                                {c.name}
-                            </option>
-                        ))}
+                        {refOptions.map((g) =>
+                            filters.type === "" ? (
+                                <optgroup key={g.label} label={g.label}>
+                                    {g.items.map((c) => (
+                                        <option key={c._id} value={c._id}>
+                                            {c.name}
+                                        </option>
+                                    ))}
+                                </optgroup>
+                            ) : (
+                                g.items.map((c) => (
+                                    <option key={c._id} value={c._id}>
+                                        {c.name}
+                                    </option>
+                                ))
+                            )
+                        )}
                     </select>
                 </label>
                 <label className="form-control">
