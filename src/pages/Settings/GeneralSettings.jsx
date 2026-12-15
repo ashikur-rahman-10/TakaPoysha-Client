@@ -151,12 +151,11 @@ const GeneralSettings = () => {
                         <input type="number" min="1" max="100" className="input input-bordered input-sm" {...register("budgetAlertPercent")} />
                     </label>
                 )}
-                <label className="label cursor-pointer justify-start gap-3 opacity-60">
-                    <input type="checkbox" className="checkbox checkbox-sm" disabled {...register("multiWallet")} />
-                    <span className="label-text">
-                        {L.multiWallet} <span>{L.comingSoon}</span>
-                    </span>
+                <label className="label cursor-pointer justify-start gap-3">
+                    <input type="checkbox" className="checkbox checkbox-sm" {...register("multiWallet")} />
+                    <span className="label-text">{L.multiWallet}</span>
                 </label>
+                <p className="text-xs opacity-70 ml-9 -mt-1 mb-2">{L.multiWalletHelp}</p>
             </section>
 
             <button type="submit" className="btn btn-primary btn-sm min-w-28" disabled={formState.isSubmitting}>

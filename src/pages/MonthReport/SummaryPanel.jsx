@@ -17,7 +17,7 @@ const Table = ({ children }) => (
 
 // Income, Bank, Wallet, Savings, focus category and category breakdown
 const SummaryPanel = ({ report, onSave }) => {
-    const { L, fmt } = useSite();
+    const { L, fmt, nameOf } = useSite();
     const [adj, setAdj] = useState({ amount: 0, note: "" });
     const [bankAdj, setBankAdj] = useState({ amount: 0, note: "" });
     const [statement, setStatement] = useState("");
@@ -81,6 +81,7 @@ const SummaryPanel = ({ report, onSave }) => {
                         </Row>
                     ))}
                     {bank.deposits !== 0 && <Row label={L.bankDeposited}>{fmt(bank.deposits)}</Row>}
+                    {bank.transfers !== 0 && <Row label={L.bankTransfers}>{fmt(bank.transfers)}</Row>}
                     <Row label={L.bankWithdrawn}>{fmt(bank.withdrawals)}</Row>
                     <Row label={L.bankAdjustment}>
                         <input
@@ -141,6 +142,7 @@ const SummaryPanel = ({ report, onSave }) => {
                     ))}
                     {wallet.deposits !== 0 && <Row label={L.walletDeposited}>{fmt(wallet.deposits)}</Row>}
                     {wallet.income !== 0 && <Row label={L.walletIncomeIn}>{fmt(wallet.income)}</Row>}
+                    {wallet.transfers !== 0 && <Row label={L.walletTransfers}>{fmt(wallet.transfers)}</Row>}
                     {wallet.loanIn !== 0 && <Row label={L.walletLoanIn}>{fmt(wallet.loanIn)}</Row>}
                     {wallet.loanOut !== 0 && <Row label={L.walletLoanOut}>{fmt(wallet.loanOut)}</Row>}
                     <Row label={L.adjustment}>
@@ -170,6 +172,46 @@ const SummaryPanel = ({ report, onSave }) => {
                     </Row>
                 </Table>
             </Panel>
+
+            {(report.accounts || []).length > 0 && (
+                <Panel title={L.accountsSection}>
+                    {report.accounts.map((a) => (
+                        <div key={a.id} className="mb-2">
+                            <Table>
+                                <Row label={nameOf(a)} bold>
+                                    <span className="inline-block w-3 h-3 rounded-full" style={{ background: a.color }}></span>
+                                </Row>
+                                <Row label={L.openingShort} indent>
+                                    {fmt(a.opening)}
+                                </Row>
+                                {a.moneyIn !== 0 && (
+                                    <Row label={L.accountMoneyIn} indent>
+                                        {fmt(a.moneyIn)}
+                                    </Row>
+                                )}
+                                {a.moneyOut !== 0 && (
+                                    <Row label={L.accountMoneyOut} indent>
+                                        {fmt(a.moneyOut)}
+                                    </Row>
+                                )}
+                                {a.transferIn !== 0 && (
+                                    <Row label={L.accountTransferIn} indent>
+                                        {fmt(a.transferIn)}
+                                    </Row>
+                                )}
+                                {a.transferOut !== 0 && (
+                                    <Row label={L.accountTransferOut} indent>
+                                        {fmt(a.transferOut)}
+                                    </Row>
+                                )}
+                                <Row label={L.accountClosing} bold className="bg-primary/10">
+                                    {fmt(a.closing)}
+                                </Row>
+                            </Table>
+                        </div>
+                    ))}
+                </Panel>
+            )}
 
             <Panel title={L.monthSummary}>
                 <Table>

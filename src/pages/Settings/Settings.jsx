@@ -5,10 +5,11 @@ import DataSettings from "./DataSettings";
 import AccountSettings from "./AccountSettings";
 import ActivityLog from "./ActivityLog";
 import RecurringManager from "../../Components/RecurringManager";
+import AccountsManager from "../../Components/AccountsManager";
 import useSite from "../../Hooks/useSite";
 
 const Settings = () => {
-    const { L } = useSite();
+    const { L, multiWallet } = useSite();
     const [tab, setTab] = useState("general");
 
     const tabs = [
@@ -16,6 +17,7 @@ const Settings = () => {
         { key: "categories", label: L.categories },
         { key: "sources", label: L.incomeSources },
         { key: "cashin", label: L.cashInSources },
+        ...(multiWallet ? [{ key: "accounts", label: L.accountsTab }] : []),
         { key: "recurring", label: L.recurring },
         { key: "data", label: L.data },
         { key: "activity", label: L.activity },
@@ -36,6 +38,7 @@ const Settings = () => {
                 {tab === "categories" && <CatalogManager kind="category"></CatalogManager>}
                 {tab === "sources" && <CatalogManager kind="source" sourceKind="income"></CatalogManager>}
                 {tab === "cashin" && <CatalogManager kind="source" sourceKind="inflow"></CatalogManager>}
+                {tab === "accounts" && multiWallet && <AccountsManager></AccountsManager>}
                 {tab === "recurring" && <RecurringManager></RecurringManager>}
                 {tab === "data" && <DataSettings></DataSettings>}
                 {tab === "activity" && <ActivityLog></ActivityLog>}

@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import EntryForm from "../../Components/EntryForm";
+import TransferForm from "../../Components/TransferForm";
 import useSite from "../../Hooks/useSite";
 
 const TABS = [
@@ -18,7 +19,8 @@ const LOAN_KINDS = [
 ];
 
 const EntryPage = () => {
-    const { L, today, settings } = useSite();
+    const { L, today, settings, multiWallet, activeAccounts } = useSite();
+    const tabs = multiWallet && activeAccounts.length > 0 ? [...TABS, { type: "transfer", label: "transfer" }] : TABS;
     const [type, setType] = useState("expense");
     const [loanType, setLoanType] = useState("lend");
     const formType = type === "loan" ? loanType : type;
@@ -41,7 +43,7 @@ const EntryPage = () => {
                     </button>
                 )}
                 <div role="tablist" className="tabs tabs-boxed ml-auto bg-base-100 flex-wrap">
-                    {TABS.map((t) => (
+                    {tabs.map((t) => (
                         <button key={t.type} type="button" role="tab" className={`tab ${type === t.type ? "tab-active" : ""}`} onClick={() => setType(t.type)}>
                             {L[t.label]}
                         </button>
@@ -50,6 +52,7 @@ const EntryPage = () => {
             </div>
 
             {type === "withdrawal" && <div className="text-sm opacity-80 px-1">{L.withdrawalHelp}</div>}
+            {type === "transfer" && <div className="text-sm opacity-80 px-1">{L.transferHelp}</div>}
             {type === "deposit" && <div className="text-sm opacity-80 px-1">{L.depositHelp}</div>}
             {type === "inflow" && <div className="text-sm opacity-80 px-1">{L.otherCashInHelp}</div>}
             {type === "loan" && (
@@ -66,7 +69,11 @@ const EntryPage = () => {
             )}
 
             <div className="bg-base-100 border border-base-300 rounded-box p-3">
-                <EntryForm key={formType} type={formType} dateKey={dateKey} onSaved={onSaved}></EntryForm>
+                {type === "transfer" ? (
+                    <TransferForm dateKey={dateKey} onSaved={onSaved}></TransferForm>
+                ) : (
+                    <EntryForm key={formType} type={formType} dateKey={dateKey} onSaved={onSaved}></EntryForm>
+                )}
             </div>
         </div>
     );

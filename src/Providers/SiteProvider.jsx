@@ -26,6 +26,7 @@ const SiteProvider = ({ children }) => {
     const [settings, setSettings] = useState(null);
     const [rawCategories, setCategories] = useState([]);
     const [rawSources, setSources] = useState([]);
+    const [rawAccounts, setAccounts] = useState([]);
     const [ready, setReady] = useState(false);
 
     const L = useMemo(() => ({ ...en, ...dictionaries[lang] }), [lang]);
@@ -41,9 +42,10 @@ const SiteProvider = ({ children }) => {
     }, [lang]);
 
     const reloadCatalog = useCallback(async () => {
-        const [c, s] = await Promise.all([api.get("/categories?all=1"), api.get("/income-sources?all=1")]);
+        const [c, s, a] = await Promise.all([api.get("/categories?all=1"), api.get("/income-sources?all=1"), api.get("/accounts?all=1")]);
         setCategories(c.data.data);
         setSources(s.data.data);
+        setAccounts(a.data.data);
     }, []);
 
     // Load settings + catalog after login
@@ -52,6 +54,7 @@ const SiteProvider = ({ children }) => {
             setSettings(null);
             setCategories([]);
             setSources([]);
+            setAccounts([]);
             setReady(false);
             return;
         }
@@ -102,6 +105,12 @@ const SiteProvider = ({ children }) => {
     // Category and source names follow the selected language (English / Bangla)
     const categories = useMemo(() => localizeList(rawCategories, lang), [rawCategories, lang]);
     const sources = useMemo(() => localizeList(rawSources, lang).map((s) => ({ ...s, kind: s.kind || "income" })), [rawSources, lang]);
+    const accounts = useMemo(() => localizeList(rawAccounts, lang), [rawAccounts, lang]);
+    const activeAccounts = useMemo(() => accounts.filter((a) => a.isActive), [accounts]);
+    const accountById = useMemo(() => Object.fromEntries(accounts.map((a) => [a._id, a])), [accounts]);
+    const multiWallet = !!settings?.features?.multiWallet;
+    // "wallet" / "bank" / an account id -> a readable name (used by transfers)
+    const placeName = useCallback((v) => (v === "wallet" ? L.wallet : v === "bank" ? L.bank : accountById[v]?.name || "-"), [L, accountById]);
     const activeCategories = useMemo(() => categories.filter((c) => c.isActive), [categories]);
     const activeSources = useMemo(() => sources.filter((s) => s.isActive), [sources]);
     const incomeSources = useMemo(() => activeSources.filter((s) => s.kind === "income"), [activeSources]);
@@ -132,6 +141,11 @@ const SiteProvider = ({ children }) => {
         reloadSettings,
         categories,
         sources,
+        accounts,
+        activeAccounts,
+        accountById,
+        multiWallet,
+        placeName,
         rawCategories,
         rawSources,
         activeCategories,

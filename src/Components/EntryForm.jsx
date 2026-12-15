@@ -34,7 +34,8 @@ const writeDraft = (key, rows) => {
 
 // Dynamic row form: 1 row by default, add / remove rows, save everything in one request.
 const EntryForm = ({ type, dateKey, onSaved }) => {
-    const { L, lang, activeCategories, incomeSources, inflowSources, settings, fmt } = useSite();
+    const { L, lang, activeCategories, incomeSources, inflowSources, settings, fmt, activeAccounts, multiWallet } = useSite();
+    const [accountId, setAccountId] = useState(""); // extra account used by these rows ("" = main Wallet / Bank)
     const { fbUser } = useAuth();
     const key = draftKey(fbUser?.uid, type);
     const showTags = !!settings?.extraFields?.tags;
@@ -182,6 +183,7 @@ const EntryForm = ({ type, dateKey, onSaved }) => {
                 type,
                 dateKey,
                 rows: filled.map((r) => ({
+                    ...(accountId && multiWallet ? { accountId } : {}),
                     ...(hasRef ? { [refField]: r.refId } : {}),
                     ...(isLoan ? { person: r.person.trim() } : {}),
                     description: (r.description || "").trim(),
@@ -218,6 +220,19 @@ const EntryForm = ({ type, dateKey, onSaved }) => {
                         {L.draftDiscard}
                     </button>
                 </div>
+            )}
+            {multiWallet && activeAccounts.length > 0 && type !== "withdrawal" && type !== "deposit" && (
+                <label className="form-control max-w-xs">
+                    <span className="label-text mb-1">{L.paidFromAccount}</span>
+                    <select className="select select-bordered select-sm" value={accountId} onChange={(e) => setAccountId(e.target.value)}>
+                        <option value="">{L.mainWalletBank}</option>
+                        {activeAccounts.map((a) => (
+                            <option key={a._id} value={a._id}>
+                                {a.name}
+                            </option>
+                        ))}
+                    </select>
+                </label>
             )}
             <datalist id="people-list">
                 {people.map((p) => (

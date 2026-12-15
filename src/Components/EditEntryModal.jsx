@@ -11,12 +11,12 @@ const LOAN_TYPES = ["lend", "repay_in", "borrow", "repay_out"];
 // Example: an "Other cash in" entry that was really a loan paid back to you becomes "Loan received back".
 const OUT_GROUP = ["expense", "deposit", "lend", "repay_out"];
 const IN_GROUP = ["inflow", "withdrawal", "repay_in", "borrow"];
-const TYPE_LABEL = { expense: "expense", lend: "loanGiven", repay_out: "loanRepaid", inflow: "otherCashIn", withdrawal: "withdrawal", deposit: "deposit", repay_in: "loanBack", borrow: "loanTaken" };
+const TYPE_LABEL = { expense: "expense", lend: "loanGiven", repay_out: "loanRepaid", inflow: "otherCashIn", withdrawal: "withdrawal", deposit: "deposit", transfer: "transfer", repay_in: "loanBack", borrow: "loanTaken" };
 
 const refKindOf = (type) => (type === "expense" ? "category" : type === "inflow" || type === "income" ? "source" : "none");
 
 const EditEntryModal = ({ entry, onClose, onSaved }) => {
-    const { L, activeCategories, incomeSources, inflowSources, categoryById, sourceById, settings } = useSite();
+    const { L, activeCategories, incomeSources, inflowSources, categoryById, sourceById, settings, accounts, activeAccounts, multiWallet } = useSite();
     const [saving, setSaving] = useState(false);
     const [showHistory, setShowHistory] = useState(false);
     const showTags = !!settings?.extraFields?.tags;
@@ -43,6 +43,9 @@ const EditEntryModal = ({ entry, onClose, onSaved }) => {
             note: entry.note || "",
             tags: (entry.tags || []).join(", "),
             paymentMethod: entry.paymentMethod || "",
+            accountId: entry.accountId || "",
+            fromAccount: entry.fromAccount || "",
+            toAccount: entry.toAccount || "",
         });
         setShowHistory(false);
     }, [entry, reset]);
@@ -58,7 +61,14 @@ const EditEntryModal = ({ entry, onClose, onSaved }) => {
     const current = entry && refKind !== "none" && refKind === refKindOf(entry.type) ? (refKind === "category" ? categoryById : sourceById)[entry.categoryId || entry.sourceId] : null;
     const list = current && !options.some((o) => o._id === current._id) ? [...options, current] : options;
 
+    const isTransfer = type === "transfer";
+    const noAccount = isTransfer || type === "withdrawal" || type === "deposit";
+    // an archived account stays selectable on an old entry
+    const acctList = [...activeAccounts, ...accounts.filter((a) => !a.isActive && a._id === entry?.accountId)];
+    const placeOptions = [{ v: "wallet", n: L.wallet }, { v: "bank", n: L.bank }, ...acctList.map((a) => ({ v: a._id, n: a.name }))];
+
     const onSubmit = async (data) => {
+        if (isTransfer && (!data.fromAccount || !data.toAccount)) return toast.error(L.chooseBoth);
         if (refKind !== "none" && !data.refId) return toast.error(refKind === "category" ? L.selectCategory : L.selectSource);
         if (isLoan && !data.person.trim()) return toast.error(L.person);
         setSaving(true);
@@ -68,6 +78,8 @@ const EditEntryModal = ({ entry, onClose, onSaved }) => {
                 dateKey: data.dateKey,
                 ...(refKind !== "none" ? { [refField]: data.refId } : {}),
                 ...(isLoan ? { person: data.person } : {}),
+                ...(isTransfer ? { fromAccount: data.fromAccount, toAccount: data.toAccount } : {}),
+                ...(!noAccount && (multiWallet || entry.accountId) ? { accountId: data.accountId || "" } : {}),
                 description: data.description,
                 amount: Number(data.amount),
                 note: data.note,
@@ -110,6 +122,39 @@ const EditEntryModal = ({ entry, onClose, onSaved }) => {
                             {list.map((o) => (
                                 <option key={o._id} value={o._id}>
                                     {o.name}
+                                </option>
+                            ))}
+                        </select>
+                    </label>
+                )}
+                {isTransfer && (
+                    <div className="grid grid-cols-2 gap-3">
+                        {[
+                            ["fromAccount", L.transferFrom],
+                            ["toAccount", L.transferTo],
+                        ].map(([f, label]) => (
+                            <label key={f} className="form-control">
+                                <span className="label-text mb-1">{label}</span>
+                                <select className="select select-bordered select-sm" {...register(f)}>
+                                    <option value=""></option>
+                                    {placeOptions.map((o) => (
+                                        <option key={o.v} value={o.v}>
+                                            {o.n}
+                                        </option>
+                                    ))}
+                                </select>
+                            </label>
+                        ))}
+                    </div>
+                )}
+                {!noAccount && (multiWallet || entry?.accountId) && acctList.length > 0 && (
+                    <label className="form-control">
+                        <span className="label-text mb-1">{L.paidFromAccount}</span>
+                        <select className="select select-bordered select-sm" {...register("accountId")}>
+                            <option value="">{L.mainWalletBank}</option>
+                            {acctList.map((a) => (
+                                <option key={a._id} value={a._id}>
+                                    {a.name}
                                 </option>
                             ))}
                         </select>

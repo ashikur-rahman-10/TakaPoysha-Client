@@ -85,14 +85,14 @@ const StatementModal = ({ statement, data, onClose }) => {
                 note: L.totalMoneyNote,
             },
             bank: {
-                head: [L.openingShort, L.bankIncomeCol, L.bankOtherCol, L.withdrawShort, L.closingShort],
-                row: (m) => [fmt(m.bankOpening), fmt(m.incomeToBank), fmt(m.inflowToBank + m.deposits), fmt(m.withdrawals), <span className={neg(m.bankClosing)}>{fmt(m.bankClosing)}</span>],
-                foot: [fmt(months[0].bankOpening), fmt(sumOf((m) => m.incomeToBank)), fmt(sumOf((m) => m.inflowToBank + m.deposits)), fmt(t.withdrawals), fmt(data.closing.bank)],
+                head: [L.openingShort, L.bankIncomeCol, L.bankOtherCol, L.transfersShort, L.withdrawShort, L.closingShort],
+                row: (m) => [fmt(m.bankOpening), fmt(m.incomeToBank), fmt(m.inflowToBank + m.deposits), fmt(m.tBank), fmt(m.withdrawals), <span className={neg(m.bankClosing)}>{fmt(m.bankClosing)}</span>],
+                foot: [fmt(months[0].bankOpening), fmt(sumOf((m) => m.incomeToBank)), fmt(sumOf((m) => m.inflowToBank + m.deposits)), fmt(sumOf((m) => m.tBank)), fmt(t.withdrawals), fmt(data.closing.bank)],
             },
             wallet: {
-                head: [L.openingShort, L.withdrawShort, L.inflowShort, L.walletIncomeCol, L.loanIn, L.loanOut, L.adjustmentShort, L.expense, L.depositShort, L.closingShort],
-                row: (m) => [fmt(m.walletOpening), fmt(m.withdrawals), fmt(m.inflow - m.inflowToBank), fmt(m.incomeToWallet), fmt(m.loanIn), fmt(m.loanOut), fmt(m.adjustment), fmt(m.expense), fmt(m.deposits), fmt(m.walletClosing)],
-                foot: [fmt(months[0].walletOpening), fmt(t.withdrawals), fmt(t.inflow - sumOf((m) => m.inflowToBank)), fmt(sumOf((m) => m.incomeToWallet)), fmt(sumOf((m) => m.loanIn)), fmt(sumOf((m) => m.loanOut)), fmt(t.adjustment), fmt(t.expense), fmt(t.deposits), fmt(data.closing.wallet)],
+                head: [L.openingShort, L.withdrawShort, L.inflowShort, L.walletIncomeCol, L.loanIn, L.loanOut, L.adjustmentShort, L.expense, L.depositShort, L.transfersShort, L.closingShort],
+                row: (m) => [fmt(m.walletOpening), fmt(m.withdrawals), fmt(m.inflow - m.inflowToBank - m.inflowAcct), fmt(m.incomeToWallet), fmt(m.loanIn - m.loanInAcct), fmt(m.loanOut - m.loanOutAcct), fmt(m.adjustment), fmt(m.expense - m.expenseAcct), fmt(m.deposits), fmt(m.tWallet), fmt(m.walletClosing)],
+                foot: [fmt(months[0].walletOpening), fmt(t.withdrawals), fmt(t.inflow - sumOf((m) => m.inflowToBank + m.inflowAcct)), fmt(sumOf((m) => m.incomeToWallet)), fmt(sumOf((m) => m.loanIn - m.loanInAcct)), fmt(sumOf((m) => m.loanOut - m.loanOutAcct)), fmt(t.adjustment), fmt(t.expense - sumOf((m) => m.expenseAcct)), fmt(t.deposits), fmt(sumOf((m) => m.tWallet)), fmt(data.closing.wallet)],
             },
             avgMonthly: {
                 head: [L.expense, L.avgDayShort],

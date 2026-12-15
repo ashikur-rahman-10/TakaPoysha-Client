@@ -7,11 +7,11 @@ import useSite from "../../Hooks/useSite";
 import { monthRange } from "../../utils/dates";
 
 const PAGE_SIZE = 50;
-const TYPE_BADGE = { expense: "badge-error", income: "badge-success", withdrawal: "badge-info", deposit: "badge-accent", inflow: "badge-warning", lend: "badge-neutral", repay_in: "badge-neutral", borrow: "badge-neutral", repay_out: "badge-neutral" };
-const TYPE_LABEL = { expense: "expense", income: "income", withdrawal: "withdrawal", deposit: "deposit", inflow: "otherCashIn", lend: "loanGiven", repay_in: "loanBack", borrow: "loanTaken", repay_out: "loanRepaid" };
+const TYPE_BADGE = { expense: "badge-error", income: "badge-success", withdrawal: "badge-info", deposit: "badge-accent", transfer: "badge-secondary", inflow: "badge-warning", lend: "badge-neutral", repay_in: "badge-neutral", borrow: "badge-neutral", repay_out: "badge-neutral" };
+const TYPE_LABEL = { expense: "expense", income: "income", withdrawal: "withdrawal", deposit: "deposit", transfer: "transfer", inflow: "otherCashIn", lend: "loanGiven", repay_in: "loanBack", borrow: "loanTaken", repay_out: "loanRepaid" };
 
 const EntriesPage = () => {
-    const { L, today, categories, activeCategories, categoryById, sourceById, fmt, fmtDate, settings } = useSite();
+    const { L, today, categories, activeCategories, categoryById, sourceById, fmt, fmtDate, settings, placeName, accountById, multiWallet } = useSite();
     const showTags = !!settings?.extraFields?.tags;
     const showPayment = !!settings?.extraFields?.paymentMethod;
     const paymentMethods = settings?.paymentMethods || [];
@@ -126,6 +126,7 @@ const EntriesPage = () => {
                         <option value="income">{L.income}</option>
                         <option value="withdrawal">{L.withdrawal}</option>
                         <option value="deposit">{L.deposit}</option>
+                        {multiWallet && <option value="transfer">{L.transfer}</option>}
                         <option value="inflow">{L.otherCashIn}</option>
                         <option value="loan">{L.loan}</option>
                     </select>
@@ -275,7 +276,7 @@ const EntriesPage = () => {
                         {!loading &&
                             data.items.map((e) => {
                                 const isLoanRow = !!e.person;
-                                const ref = e.type === "expense" ? categoryById[e.categoryId] : e.type === "withdrawal" || e.type === "deposit" || isLoanRow ? null : sourceById[e.sourceId];
+                                const ref = e.type === "expense" ? categoryById[e.categoryId] : e.type === "withdrawal" || e.type === "deposit" || e.type === "transfer" || isLoanRow ? null : sourceById[e.sourceId];
                                 return (
                                     <tr key={e._id} className={selected.has(e._id) ? "!bg-primary/10" : ""}>
                                         <td className="text-center">
@@ -285,7 +286,9 @@ const EntriesPage = () => {
                                         <td className="text-center">
                                             <span className={`badge badge-sm ${TYPE_BADGE[e.type]}`}>{TYPE_LABEL[e.type] ? L[TYPE_LABEL[e.type]] : e.type}</span>
                                         </td>
-                                        <td style={{ backgroundColor: ref ? `${ref.color}33` : undefined }}>{isLoanRow ? e.person : ref?.name || "-"}</td>
+                                        <td style={{ backgroundColor: ref ? `${ref.color}33` : undefined }}>{e.type === "transfer" ? `${placeName(e.fromAccount)} → ${placeName(e.toAccount)}` : isLoanRow ? e.person : ref?.name || "-"}
+                                            {e.accountId && accountById[e.accountId] && <span className="badge badge-ghost badge-xs ml-1">{accountById[e.accountId].name}</span>}
+                                        </td>
                                         <td>
                                             {e.recurringId && <FaRedo className="inline mr-1 opacity-50 text-[10px]" title={L.autoBadge}></FaRedo>}
                                             {e.description}
