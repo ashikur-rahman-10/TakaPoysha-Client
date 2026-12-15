@@ -6,7 +6,7 @@ const Modal = ({ open, title, onClose, children, wide = false }) => {
 
     return (
         <div className="modal modal-open">
-            <div className={`modal-box bg-base-100 text-base-content ${wide ? "max-w-3xl w-11/12" : "max-w-lg"}`}>
+            <div className={`modal-box bg-base-100 text-base-content ${wide ? "max-w-3xl w-11/12" : "max-w-lg w-11/12"} max-h-[90vh] overflow-x-hidden`}>
                 <h3 className="font-bold text-lg mb-3">{title}</h3>
                 {children}
             </div>

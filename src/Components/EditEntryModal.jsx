@@ -9,9 +9,9 @@ import useSite from "../Hooks/useSite";
 const LOAN_TYPES = ["lend", "repay_in", "borrow", "repay_out"];
 // An entry can change its type inside its group: money out of the wallet, or money into the wallet.
 // Example: an "Other cash in" entry that was really a loan paid back to you becomes "Loan received back".
-const OUT_GROUP = ["expense", "lend", "repay_out"];
+const OUT_GROUP = ["expense", "deposit", "lend", "repay_out"];
 const IN_GROUP = ["inflow", "withdrawal", "repay_in", "borrow"];
-const TYPE_LABEL = { expense: "expense", lend: "loanGiven", repay_out: "loanRepaid", inflow: "otherCashIn", withdrawal: "withdrawal", repay_in: "loanBack", borrow: "loanTaken" };
+const TYPE_LABEL = { expense: "expense", lend: "loanGiven", repay_out: "loanRepaid", inflow: "otherCashIn", withdrawal: "withdrawal", deposit: "deposit", repay_in: "loanBack", borrow: "loanTaken" };
 
 const refKindOf = (type) => (type === "expense" ? "category" : type === "inflow" || type === "income" ? "source" : "none");
 

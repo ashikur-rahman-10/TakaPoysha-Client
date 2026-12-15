@@ -34,7 +34,6 @@ export const WIDGETS = [
     { type: "kpiSaved", kind: "kpi", title: (L) => L.wSaved, value: (d) => d.totals.saved, tone: (d) => (d.totals.saved < 0 ? "error" : "success"), statement: "saved" },
     // Income - Expense (a deficit means you spent more than you earned)
     { type: "kpiNet", kind: "kpi", title: (L) => L.wSurplus, value: (d) => d.totals.net, tone: (d) => (d.totals.net < 0 ? "error" : "success"), statement: "surplus" },
-    { type: "kpiBank", kind: "kpi", title: (L) => L.wBank, value: (d) => d.closing.bank, tone: (d) => (d.closing.bank < 0 ? "error" : "success") },
     { type: "kpiTotalMoney", kind: "kpi", title: (L) => L.wTotalMoney, value: (d) => d.closing.total, statement: "totalMoney" },
     { type: "kpiBank", kind: "kpi", title: (L) => L.wBank, value: (d) => d.closing.bank, tone: (d) => (d.closing.bank < 0 ? "error" : undefined), statement: "bank" },
     { type: "kpiBalance", kind: "kpi", title: (L) => L.wWallet, value: (d) => d.closing.wallet, statement: "wallet" },

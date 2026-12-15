@@ -5,6 +5,7 @@
 body {
     font-family: "Hind Siliguri", Arial, "Segoe UI", sans-serif;
     font-size: 13px;
+    overflow-x: hidden;
 }
 
 /* Excel-like grid. All colors are theme tokens, so Light/Dark both work. */

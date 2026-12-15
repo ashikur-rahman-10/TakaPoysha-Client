@@ -45,7 +45,7 @@ const EntryForm = ({ type, dateKey, onSaved }) => {
     // expense -> category, income -> income source, inflow (other cash in) -> cash-in source, withdrawal -> nothing to pick
     const isExpense = type === "expense";
     const isLoan = LOAN_TYPES.includes(type);
-    const hasRef = type !== "withdrawal" && !isLoan;
+    const hasRef = type !== "withdrawal" && type !== "deposit" && !isLoan;
     const options = isExpense ? activeCategories : type === "income" ? incomeSources : type === "inflow" ? inflowSources : [];
     const refField = isExpense ? "categoryId" : "sourceId";
     const refPlaceholder = isExpense ? L.selectCategory : type === "income" ? L.selectIncomeSource : L.selectCashInSource;

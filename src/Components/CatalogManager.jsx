@@ -67,7 +67,7 @@ const CatalogManager = ({ kind, sourceKind = "income" }) => {
             } else {
                 body.kind = sourceKind;
                 body.group = data.group;
-                body.receivedIn = sourceKind === "income" ? data.receivedIn : "wallet";
+                body.receivedIn = data.receivedIn === "bank" ? "bank" : "wallet";
             }
             if (editing._id) await api.patch(`${endpoint}/${editing._id}`, body);
             else await api.post(endpoint, body);
@@ -156,7 +156,7 @@ const CatalogManager = ({ kind, sourceKind = "income" }) => {
                             ) : (
                                 <>
                                     <th>{L.group}</th>
-                                    {sourceKind === "income" && <th>{L.receivedIn}</th>}
+                                    <th>{L.receivedIn}</th>
                                 </>
                             )}
                             <th>{L.active}</th>
@@ -180,7 +180,7 @@ const CatalogManager = ({ kind, sourceKind = "income" }) => {
                                 ) : (
                                     <>
                                         <td>{L.groups[item.group]}</td>
-                                        {sourceKind === "income" && <td>{item.receivedIn === "wallet" ? L.inWallet : L.inBank}</td>}
+                                        <td>{item.receivedIn === "wallet" ? L.inWallet : L.inBank}</td>
                                     </>
                                 )}
                                 <td className="text-center">{item.isActive ? L.yes : L.archived}</td>
@@ -281,7 +281,7 @@ const CatalogManager = ({ kind, sourceKind = "income" }) => {
                                     ))}
                                 </select>
                             </label>
-                            {sourceKind === "income" && (
+                            {(
                                 <label className="form-control">
                                     <span className="label-text mb-1">{L.receivedIn}</span>
                                     <select className="select select-bordered select-sm" {...register("receivedIn")}>

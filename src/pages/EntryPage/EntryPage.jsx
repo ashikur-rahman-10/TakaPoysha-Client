@@ -6,6 +6,7 @@ const TABS = [
     { type: "expense", label: "expense" },
     { type: "income", label: "income" },
     { type: "withdrawal", label: "withdrawal" },
+    { type: "deposit", label: "deposit" },
     { type: "inflow", label: "otherCashIn" },
     { type: "loan", label: "loan" },
 ];
@@ -49,6 +50,7 @@ const EntryPage = () => {
             </div>
 
             {type === "withdrawal" && <div className="text-sm opacity-80 px-1">{L.withdrawalHelp}</div>}
+            {type === "deposit" && <div className="text-sm opacity-80 px-1">{L.depositHelp}</div>}
             {type === "inflow" && <div className="text-sm opacity-80 px-1">{L.otherCashInHelp}</div>}
             {type === "loan" && (
                 <div className="space-y-2">

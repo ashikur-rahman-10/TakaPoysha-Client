@@ -50,7 +50,8 @@ const SummaryPanel = ({ report, onSave }) => {
     };
 
     const incomeRows = report.income.bySource.filter((s) => s.amount !== 0);
-    const inflowRows = report.inflow.bySource.filter((s) => s.amount !== 0);
+    const inflowRows = report.inflow.bySource.filter((s) => s.amount !== 0 && s.receivedIn !== "bank");
+    const inflowBankRows = report.inflow.bySource.filter((s) => s.amount !== 0 && s.receivedIn === "bank");
     const { bank, wallet } = report;
 
     return (
@@ -73,6 +74,13 @@ const SummaryPanel = ({ report, onSave }) => {
                 <Table>
                     <Row label={L.bankOpening}>{fmt(bank.opening)}</Row>
                     <Row label={L.bankIncomeIn}>{fmt(bank.income)}</Row>
+                    {bank.inflow !== 0 && <Row label={L.bankOtherIn}>{fmt(bank.inflow)}</Row>}
+                    {inflowBankRows.map((s) => (
+                        <Row key={s.id || "none"} label={s.name} indent>
+                            {fmt(s.amount)}
+                        </Row>
+                    ))}
+                    {bank.deposits !== 0 && <Row label={L.bankDeposited}>{fmt(bank.deposits)}</Row>}
                     <Row label={L.bankWithdrawn}>{fmt(bank.withdrawals)}</Row>
                     <Row label={L.bankAdjustment}>
                         <input
@@ -131,6 +139,7 @@ const SummaryPanel = ({ report, onSave }) => {
                             {fmt(s.amount)}
                         </Row>
                     ))}
+                    {wallet.deposits !== 0 && <Row label={L.walletDeposited}>{fmt(wallet.deposits)}</Row>}
                     {wallet.income !== 0 && <Row label={L.walletIncomeIn}>{fmt(wallet.income)}</Row>}
                     {wallet.loanIn !== 0 && <Row label={L.walletLoanIn}>{fmt(wallet.loanIn)}</Row>}
                     {wallet.loanOut !== 0 && <Row label={L.walletLoanOut}>{fmt(wallet.loanOut)}</Row>}

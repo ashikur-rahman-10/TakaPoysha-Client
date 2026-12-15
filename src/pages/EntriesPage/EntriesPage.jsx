@@ -7,8 +7,8 @@ import useSite from "../../Hooks/useSite";
 import { monthRange } from "../../utils/dates";
 
 const PAGE_SIZE = 50;
-const TYPE_BADGE = { expense: "badge-error", income: "badge-success", withdrawal: "badge-info", inflow: "badge-warning", lend: "badge-neutral", repay_in: "badge-neutral", borrow: "badge-neutral", repay_out: "badge-neutral" };
-const TYPE_LABEL = { expense: "expense", income: "income", withdrawal: "withdrawal", inflow: "otherCashIn", lend: "loanGiven", repay_in: "loanBack", borrow: "loanTaken", repay_out: "loanRepaid" };
+const TYPE_BADGE = { expense: "badge-error", income: "badge-success", withdrawal: "badge-info", deposit: "badge-accent", inflow: "badge-warning", lend: "badge-neutral", repay_in: "badge-neutral", borrow: "badge-neutral", repay_out: "badge-neutral" };
+const TYPE_LABEL = { expense: "expense", income: "income", withdrawal: "withdrawal", deposit: "deposit", inflow: "otherCashIn", lend: "loanGiven", repay_in: "loanBack", borrow: "loanTaken", repay_out: "loanRepaid" };
 
 const EntriesPage = () => {
     const { L, today, categories, activeCategories, categoryById, sourceById, fmt, fmtDate, settings } = useSite();
@@ -20,7 +20,7 @@ const EntriesPage = () => {
     const [bulk, setBulk] = useState({ action: "setCategory", value: "" });
     const [applying, setApplying] = useState(false);
     const [page, setPage] = useState(1);
-    const [data, setData] = useState({ items: [], total: 0, totals: { expense: 0, income: 0, withdrawal: 0, inflow: 0 } });
+    const [data, setData] = useState({ items: [], total: 0, totals: { expense: 0, income: 0, withdrawal: 0, deposit: 0, inflow: 0 } });
     const [loading, setLoading] = useState(true);
     const [editing, setEditing] = useState(null);
 
@@ -125,6 +125,7 @@ const EntriesPage = () => {
                         <option value="expense">{L.expense}</option>
                         <option value="income">{L.income}</option>
                         <option value="withdrawal">{L.withdrawal}</option>
+                        <option value="deposit">{L.deposit}</option>
                         <option value="inflow">{L.otherCashIn}</option>
                         <option value="loan">{L.loan}</option>
                     </select>
@@ -181,6 +182,9 @@ const EntriesPage = () => {
                 </span>
                 <span>
                     {L.withdrawal}: <b>{fmt(data.totals.withdrawal)}</b>
+                </span>
+                <span>
+                    {L.deposit}: <b>{fmt(data.totals.deposit)}</b>
                 </span>
                 <span>
                     {L.otherCashIn}: <b>{fmt(data.totals.inflow)}</b>
@@ -271,7 +275,7 @@ const EntriesPage = () => {
                         {!loading &&
                             data.items.map((e) => {
                                 const isLoanRow = !!e.person;
-                                const ref = e.type === "expense" ? categoryById[e.categoryId] : e.type === "withdrawal" || isLoanRow ? null : sourceById[e.sourceId];
+                                const ref = e.type === "expense" ? categoryById[e.categoryId] : e.type === "withdrawal" || e.type === "deposit" || isLoanRow ? null : sourceById[e.sourceId];
                                 return (
                                     <tr key={e._id} className={selected.has(e._id) ? "!bg-primary/10" : ""}>
                                         <td className="text-center">

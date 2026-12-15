@@ -43,7 +43,7 @@ const Layout = () => {
     return (
         <div className="drawer lg:drawer-open">
             <input id="main-drawer" type="checkbox" className="drawer-toggle" />
-            <div className="drawer-content flex flex-col min-h-screen bg-base-200">
+            <div className="drawer-content flex flex-col min-h-screen min-w-0 bg-base-200">
                 <div className="navbar bg-base-100 border-b border-base-300 min-h-12 px-3 sticky top-0 z-20 gap-2 print:hidden">
                     <label htmlFor="main-drawer" className="btn btn-ghost btn-sm lg:hidden">
                         <FaBars></FaBars>
@@ -77,7 +77,7 @@ const Layout = () => {
                         {L.offlineBanner}
                     </div>
                 )}
-                <main className="p-3 md:p-4 flex-1">
+                <main className="p-3 md:p-4 flex-1 min-w-0 max-w-full">
                     {ready ? (
                         <Outlet></Outlet>
                     ) : (

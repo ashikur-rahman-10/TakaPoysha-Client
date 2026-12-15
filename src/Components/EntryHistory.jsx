@@ -7,7 +7,7 @@ const ACTION_LABEL = { create: "hCreate", update: "hUpdate", delete: "hDelete", 
 // Shows one history record as text lines. Ids of categories / sources are shown by name.
 export const useHistoryText = () => {
     const { L, categoryById, sourceById, fmtDate } = useSite();
-    const typeLabel = { expense: L.expense, income: L.income, withdrawal: L.withdrawal, inflow: L.otherCashIn, lend: L.loanGiven, repay_in: L.loanBack, borrow: L.loanTaken, repay_out: L.loanRepaid };
+    const typeLabel = { expense: L.expense, income: L.income, withdrawal: L.withdrawal, deposit: L.deposit, inflow: L.otherCashIn, lend: L.loanGiven, repay_in: L.loanBack, borrow: L.loanTaken, repay_out: L.loanRepaid };
     const value = (field, v) => {
         if (v === "" || v === null || v === undefined) return "-";
         if (field === "categoryId") return categoryById[v]?.name || "?";
