@@ -7,11 +7,14 @@ import {
     updatePassword,
     sendPasswordResetEmail,
     signInWithEmailAndPassword,
+    GoogleAuthProvider,
+    signInWithCredential,
     signInWithPopup,
     signOut,
     updateProfile,
 } from "firebase/auth";
 import { auth, googleProvider } from "../services/firebase";
+import { isNative } from "../utils/platform";
 import api, { getErrorMessage } from "../services/api";
 
 export const AuthContext = createContext(null);
@@ -69,7 +72,16 @@ const AuthProvider = ({ children }) => {
         }
     }, []);
 
-    const loginWithGoogle = () => run(() => signInWithPopup(auth, googleProvider));
+    // Browser: popup. Android app: the native Google account picker, then the same Firebase login.
+    const loginWithGoogle = () =>
+        run(async () => {
+            if (!isNative()) return signInWithPopup(auth, googleProvider);
+            const { FirebaseAuthentication } = await import("@capacitor-firebase/authentication");
+            const result = await FirebaseAuthentication.signInWithGoogle({ skipNativeAuth: true });
+            const idToken = result.credential?.idToken;
+            if (!idToken) throw new Error("Google sign-in failed");
+            return signInWithCredential(auth, GoogleAuthProvider.credential(idToken));
+        });
 
     const loginEmail = (email, password) => run(() => signInWithEmailAndPassword(auth, email, password));
 

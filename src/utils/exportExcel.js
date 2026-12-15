@@ -1,4 +1,8 @@
 import * as XLSX from "xlsx";
+import { saveFile } from "./saveFile";
+
+const XLSX_MIME = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+const saveWorkbook = (wb, filename) => saveFile(filename, new Blob([XLSX.write(wb, { type: "array", bookType: "xlsx" })], { type: XLSX_MIME }));
 
 const addSheet = (wb, name, rows, cols) => {
     const ws = XLSX.utils.aoa_to_sheet(rows);
@@ -53,7 +57,7 @@ export const exportMonthExcel = (report, { L, categoryById, sourceById }) => {
     s.push([], [L.cashCount, ""], [L.counted, report.cashCount.counted], [L.expected, report.cashCount.expected], [L.difference, report.cashCount.difference]);
     addSheet(wb, L.monthSummary, s, [40, 16, 10]);
 
-    XLSX.writeFile(wb, `TakaPoysha_${report.monthKey}.xlsx`);
+    saveWorkbook(wb, `TakaPoysha_${report.monthKey}.xlsx`);
 };
 
 // Range / year report -> Monthly overview, Category x Month, Income by source, Other cash in by source
@@ -82,5 +86,5 @@ export const exportRangeExcel = (data, { L, monthLabel }) => {
     sourceSheet("income", L.incomeBySource, (m) => m.income, t.income);
     sourceSheet("inflow", L.inflowBySource, (m) => m.inflow, t.inflow);
 
-    XLSX.writeFile(wb, `TakaPoysha_${data.fromMonth}_${data.toMonth}.xlsx`);
+    saveWorkbook(wb, `TakaPoysha_${data.fromMonth}_${data.toMonth}.xlsx`);
 };
