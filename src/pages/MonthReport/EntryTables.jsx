@@ -71,7 +71,7 @@ const EntryTables = ({ type, rows, total, onEdit, onPatch }) => {
 
     return (
         <Panel title={L[TITLE[type]]} className="min-w-0">
-            <div className="overflow-x-auto max-h-[60vh] print:max-h-none print:overflow-visible">
+          <div className="overflow-x-auto max-h-[60vh] lg:max-h-[3000px] print:max-h-none print:overflow-visible">
                 <table className="xl-table">
                     <thead className="sticky top-0 z-10">
                         <tr>
@@ -126,7 +126,7 @@ const EntryTables = ({ type, rows, total, onEdit, onPatch }) => {
                         })}
                     </tbody>
                     {!isLoanTable && (
-                        <tfoot>
+                        <tfoot className="">
                             <tr className="font-semibold bg-base-200">
                                 <td colSpan={hasRef ? 3 : 2} className="text-right">
                                     {L.total}
