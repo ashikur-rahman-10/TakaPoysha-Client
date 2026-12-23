@@ -76,8 +76,8 @@ const AccountsManager = () => {
                 </label>
             </div>
 
-            <div className="overflow-x-auto">
-                <table className="xl-table min-w-[480px]">
+            <div className="md:overflow-x-auto">
+                <table className="xl-table xl-cards md:min-w-[480px]">
                     <thead>
                         <tr>
                             <th>{L.name}</th>
@@ -96,13 +96,13 @@ const AccountsManager = () => {
                         )}
                         {list.map((a) => (
                             <tr key={a._id} className={a.isActive ? "" : "opacity-50"}>
-                                <td>
+                                <td className="card-full font-semibold md:font-normal">
                                     <span className="inline-block w-3 h-3 rounded-full mr-2 align-middle" style={{ background: a.color }}></span>
                                     {a.name}
                                 </td>
-                                <td>{L[KIND_LABEL[a.kind]] || a.kind}</td>
-                                <td className="xl-num">{fmt(a.openingBalance)}</td>
-                                <td className="whitespace-nowrap text-center">
+                                <td data-label={L.type}>{L[KIND_LABEL[a.kind]] || a.kind}</td>
+                                <td data-label={L.openingBalance} className="xl-num">{fmt(a.openingBalance)}</td>
+                                <td className="card-full whitespace-nowrap text-right md:text-center">
                                     <button type="button" className="btn btn-ghost btn-xs" onClick={() => openForm(a)}>
                                         {L.edit}
                                     </button>

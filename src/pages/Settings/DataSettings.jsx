@@ -130,7 +130,7 @@ const DataSettings = () => {
                         </label>
                         <div className="flex flex-wrap items-center gap-2">
                             {restoreMode === "replace" && (
-                                <input className="input input-bordered input-sm" placeholder={L.restoreConfirmType} value={restoreText} onChange={(e) => setRestoreText(e.target.value)} />
+                                <input className="input input-bordered input-sm w-full sm:w-auto" placeholder={L.restoreConfirmType} value={restoreText} onChange={(e) => setRestoreText(e.target.value)} />
                             )}
                             <button
                                 type="button"
@@ -163,7 +163,7 @@ const DataSettings = () => {
                 <div className="font-semibold">{L.deleteAllTitle}</div>
                 <p className="text-sm opacity-80 mb-2">{L.deleteAllHelp}</p>
                 <div className="flex flex-wrap items-center gap-2">
-                    <input className="input input-bordered input-sm" placeholder={L.deleteAllType} value={confirmText} onChange={(e) => setConfirmText(e.target.value)} />
+                    <input className="input input-bordered input-sm w-full sm:w-auto" placeholder={L.deleteAllType} value={confirmText} onChange={(e) => setConfirmText(e.target.value)} />
                     <button type="button" className="btn btn-error btn-sm gap-1" disabled={confirmText !== "DELETE"} onClick={deleteAll}>
                         <FaTrash></FaTrash> {L.deleteAllBtn}
                     </button>

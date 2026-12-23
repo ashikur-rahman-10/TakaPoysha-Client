@@ -8,7 +8,7 @@ const Matrix = ({ title, rows, extraRow, months, keys, totalRow, showShare, gran
 
     return (
         <div className="overflow-x-auto">
-            <table className="xl-table min-w-[900px]">
+            <table className="xl-table xl-sticky min-w-[900px]">
                 <thead>
                     <tr>
                         <th className="text-left">{title}</th>
@@ -22,7 +22,7 @@ const Matrix = ({ title, rows, extraRow, months, keys, totalRow, showShare, gran
                 <tbody>
                     {rows.map((r) => (
                         <tr key={r.id} className={r.isActive === false ? "opacity-60" : ""}>
-                            <td style={{ backgroundColor: `${r.color}33` }}>{r.name}</td>
+                            <td style={{ backgroundImage: `linear-gradient(${r.color}33, ${r.color}33)` }}>{r.name}</td>
                             {r.months.map((v, i) => (
                                 <td key={i} className="xl-num">
                                     {v ? fmt(v) : "-"}

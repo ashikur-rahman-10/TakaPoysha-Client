@@ -44,7 +44,7 @@ const Layout = () => {
     return (
         <div className="drawer lg:drawer-open">
             <input id="main-drawer" type="checkbox" className="drawer-toggle" />
-            <div className="drawer-content flex flex-col min-h-screen min-w-0 bg-base-200">
+            <div className="drawer-content flex flex-col min-h-dvh min-w-0 bg-base-200">
                 <div className="navbar bg-base-100 border-b border-base-300 min-h-12 px-3 sticky top-0 z-20 gap-2 print:hidden">
                     <label htmlFor="main-drawer" className="btn btn-ghost btn-sm lg:hidden">
                         <FaBars></FaBars>
@@ -64,7 +64,7 @@ const Layout = () => {
                             </div>
                         </div>
                         <ul tabIndex={0} className="dropdown-content menu bg-base-100 border border-base-300 rounded-box z-30 w-56 p-2 shadow mt-2">
-                            <li className="menu-title normal-case">{user?.email}</li>
+                            <li className="menu-title normal-case break-all">{user?.email}</li>
                             <li>
                                 <button type="button" onClick={logout}>
                                     <FaSignOutAlt></FaSignOutAlt> {L.logout}
@@ -90,7 +90,7 @@ const Layout = () => {
             </div>
             <div className="drawer-side z-30 print:hidden">
                 <label htmlFor="main-drawer" aria-label="close sidebar" className="drawer-overlay"></label>
-                <ul className="menu bg-base-100 w-56 min-h-full border-r border-base-300 p-2 gap-1">
+                <ul className="menu bg-base-100 w-64 lg:w-56 min-h-full border-r border-base-300 p-2 gap-1">
                     <li className="px-2 py-3">
                         <Link to="/" onClick={closeDrawer} aria-label={L.dashboard} className="!p-0 hover:!bg-transparent">
                             <BrandLogo variant="horizontal" height={38}></BrandLogo>

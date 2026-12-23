@@ -26,9 +26,9 @@ const Settings = () => {
 
     return (
         <div className="max-w-5xl mx-auto space-y-3">
-            <div role="tablist" className="tabs tabs-boxed bg-base-100 w-full sm:w-fit max-w-full flex-nowrap overflow-x-auto">
+            <div role="tablist" className="tabs tabs-wrap tabs-boxed bg-base-100 grid grid-cols-3 gap-1 w-full sm:flex sm:flex-wrap sm:w-fit max-w-full">
                 {tabs.map((t) => (
-                    <button key={t.key} type="button" role="tab" className={`tab whitespace-nowrap shrink-0 ${tab === t.key ? "tab-active" : ""}`} onClick={() => setTab(t.key)}>
+                    <button key={t.key} type="button" role="tab" className={`tab h-auto min-h-9 leading-tight py-1 sm:whitespace-nowrap ${tab === t.key ? "tab-active" : ""}`} onClick={() => setTab(t.key)}>
                         {t.label}
                     </button>
                 ))}

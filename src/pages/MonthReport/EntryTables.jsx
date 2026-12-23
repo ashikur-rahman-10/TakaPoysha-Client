@@ -71,8 +71,8 @@ const EntryTables = ({ type, rows, total, onEdit, onPatch }) => {
 
     return (
         <Panel title={L[TITLE[type]]} className="min-w-0">
-          <div className="overflow-x-auto max-h-[60vh] lg:max-h-[3000px] print:max-h-none print:overflow-visible">
-                <table className="xl-table">
+          <div className="max-md:p-2 overflow-y-auto md:overflow-x-auto max-h-[70dvh] lg:max-h-[3000px] print:max-h-none print:overflow-visible">
+                <table className="xl-table xl-cards">
                     <thead className="sticky top-0 z-10">
                         <tr>
                             <th>{L.date}</th>
@@ -97,26 +97,26 @@ const EntryTables = ({ type, rows, total, onEdit, onPatch }) => {
                             const extra = [showTags && e.tags?.length ? e.tags.map((t) => `#${t}`).join(" ") : "", showPayment ? e.paymentMethod : ""].filter(Boolean).join(" · ");
                             return (
                                 <tr key={e._id}>
-                                    <td className="whitespace-nowrap min-w-[8.5rem]">
+                                    <td data-label={L.date} className="whitespace-nowrap md:min-w-[8.5rem] max-md:-order-2">
                                         <EditCell type="date" value={e.dateKey} label={L.date} onCommit={(v) => onPatch(e._id, { dateKey: v })}></EditCell>
                                     </td>
-                                    {isLoanTable && <td className="whitespace-nowrap">{L[LOAN_LABEL[e.type]]}</td>}
-                                    {isLoanTable && <td>{e.person}</td>}
-                                    {hasRef && <td style={{ backgroundColor: ref ? `${ref.color}33` : undefined }}>{refSelect(e)}</td>}
-                                    <td>
+                                    {isLoanTable && <td data-label={L.type} className="md:whitespace-nowrap">{L[LOAN_LABEL[e.type]]}</td>}
+                                    {isLoanTable && <td data-label={L.person} className="card-full">{e.person}</td>}
+                                    {hasRef && <td data-label={isExpense ? L.category : L.source} className="card-full" style={{ backgroundColor: ref ? `${ref.color}33` : undefined }}>{refSelect(e)}</td>}
+                                    <td data-label={isExpense ? L.description : L.note} className="card-full">
                                         <div className="flex items-center gap-1">
                                             {e.recurringId && <FaRedo className="shrink-0 opacity-50 text-[10px]" title={L.autoBadge}></FaRedo>}
                                             <EditCell value={e.description} label={isExpense ? L.description : L.note} onCommit={(v) => onPatch(e._id, { description: v })}></EditCell>
                                         </div>
                                         {extra && <div className="text-[11px] opacity-70 px-1">{extra}</div>}
                                     </td>
-                                    <td className="xl-num min-w-[6rem]">
+                                    <td data-label={L.amount} className="xl-num md:min-w-[6rem] max-md:-order-1">
                                         <div className="flex items-center justify-end">
                                             {isLoanTable && <span className="opacity-70">{LOAN_SIGN[e.type] > 0 ? "+" : "-"}</span>}
                                             <EditCell type="number" className="xl-num" value={e.amount} label={L.amount} onCommit={(v) => onPatch(e._id, { amount: v })}></EditCell>
                                         </div>
                                     </td>
-                                    <td className="text-center print:hidden">
+                                    <td className="card-full text-right md:text-center print:hidden">
                                         <button type="button" className="btn btn-ghost btn-xs" title={L.edit} onClick={() => onEdit(e)}>
                                             <FaEdit></FaEdit>
                                         </button>
@@ -128,10 +128,10 @@ const EntryTables = ({ type, rows, total, onEdit, onPatch }) => {
                     {!isLoanTable && (
                         <tfoot className="">
                             <tr className="font-semibold bg-base-200">
-                                <td colSpan={hasRef ? 3 : 2} className="text-right">
+                                <td colSpan={hasRef ? 3 : 2} className="max-md:!hidden text-right">
                                     {L.total}
                                 </td>
-                                <td className="xl-num">{fmt(total)}</td>
+                                <td data-label={L.total} className="card-full xl-num">{fmt(total)}</td>
                                 <td className="print:hidden"></td>
                             </tr>
                         </tfoot>

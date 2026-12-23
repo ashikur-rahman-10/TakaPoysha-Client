@@ -38,7 +38,7 @@ const LoansPage = () => {
         <div className="space-y-3 max-w-5xl mx-auto">
             <div className="flex flex-wrap items-center gap-2">
                 <h1 className="text-xl font-semibold text-primary mr-2">{L.loans}</h1>
-                <Link to="/add" className="btn btn-primary btn-sm ml-auto">
+                <Link to="/add" className="btn btn-primary btn-sm h-auto py-1 ml-auto">
                     {L.addLoanHint}
                 </Link>
             </div>
@@ -55,8 +55,8 @@ const LoansPage = () => {
                 </div>
             </div>
 
-            <div className="overflow-x-auto bg-base-100 border border-base-300 rounded-box">
-                <table className="xl-table min-w-[720px]">
+            <div className="md:overflow-x-auto md:bg-base-100 md:border md:border-base-300 md:rounded-box">
+                <table className="xl-table xl-cards md:min-w-[720px]">
                     <thead>
                         <tr>
                             <th>{L.person}</th>
@@ -78,17 +78,17 @@ const LoansPage = () => {
                         )}
                         {data.people.map((p) => (
                             <React.Fragment key={p.key}>
-                                <tr className="cursor-pointer" onClick={() => setOpen(open === p.key ? null : p.key)}>
-                                    <td className="font-semibold">{p.person}</td>
-                                    <td className="xl-num">{p.lend ? fmt(p.lend) : "-"}</td>
-                                    <td className="xl-num">{p.repay_in ? fmt(p.repay_in) : "-"}</td>
-                                    <td className="xl-num">{p.borrow ? fmt(p.borrow) : "-"}</td>
-                                    <td className="xl-num">{p.repay_out ? fmt(p.repay_out) : "-"}</td>
-                                    <td className="xl-num">
+                                <tr className="cursor-pointer max-md:!bg-base-100" onClick={() => setOpen(open === p.key ? null : p.key)}>
+                                    <td className="card-full font-semibold max-md:text-base">{p.person}</td>
+                                    <td data-label={L.loanGivenShort} className="xl-num">{p.lend ? fmt(p.lend) : "-"}</td>
+                                    <td data-label={L.loanBackShort} className="xl-num">{p.repay_in ? fmt(p.repay_in) : "-"}</td>
+                                    <td data-label={L.loanTakenShort} className="xl-num">{p.borrow ? fmt(p.borrow) : "-"}</td>
+                                    <td data-label={L.loanRepaidShort} className="xl-num">{p.repay_out ? fmt(p.repay_out) : "-"}</td>
+                                    <td data-label={L.balanceCol} className="xl-num">
                                         <span className={`font-semibold ${p.balance > 0 ? "text-success" : p.balance < 0 ? "text-error" : ""}`}>{fmt(Math.abs(p.balance))}</span>{" "}
                                         <span className="text-xs opacity-70">{p.balance > 0 ? L.theyOweMe : p.balance < 0 ? L.iOweThem : L.settled}</span>
                                     </td>
-                                    <td className="whitespace-nowrap">{fmtDate(p.lastDate)}</td>
+                                    <td data-label={L.lastDate} className="whitespace-nowrap">{fmtDate(p.lastDate)}</td>
                                 </tr>
                                 {open === p.key && (
                                     <tr>
@@ -97,12 +97,12 @@ const LoansPage = () => {
                                                 {L.history} - {p.person}
                                             </div>
                                             {p.items.map((it) => (
-                                                <div key={it._id} className="flex justify-between text-xs py-0.5 border-b border-base-300 last:border-0">
+                                                <div key={it._id} className="flex justify-between gap-2 text-xs py-1 md:py-0.5 border-b border-base-300 last:border-0">
                                                     <span>
                                                         {fmtDate(it.dateKey)} - {L[TYPE_LABEL[it.type]]}
                                                         {it.description ? ` (${it.description})` : ""}
                                                     </span>
-                                                    <span className="xl-num">{SIGN[it.type] > 0 ? "+" : "-"}{fmt(it.amount)}</span>
+                                                    <span className="xl-num shrink-0">{SIGN[it.type] > 0 ? "+" : "-"}{fmt(it.amount)}</span>
                                                 </div>
                                             ))}
                                         </td>

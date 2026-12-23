@@ -127,18 +127,18 @@ const EntriesPage = () => {
 
     return (
         <div className="space-y-3">
-            <div className="bg-base-100 border border-base-300 rounded-box p-3 flex flex-wrap items-end gap-3">
-                <label className="form-control">
+            <div className="bg-base-100 border border-base-300 rounded-box p-3 grid grid-cols-2 gap-2 md:flex md:flex-wrap md:items-end md:gap-3">
+                <label className="form-control min-w-0">
                     <span className="label-text mb-1">{L.from}</span>
-                    <input type="date" className="input input-bordered input-sm" value={filters.from} onChange={(e) => setFilter("from", e.target.value)} />
+                    <input type="date" className="input input-bordered input-sm w-full min-w-0" value={filters.from} onChange={(e) => setFilter("from", e.target.value)} />
                 </label>
-                <label className="form-control">
+                <label className="form-control min-w-0">
                     <span className="label-text mb-1">{L.to}</span>
-                    <input type="date" className="input input-bordered input-sm" value={filters.to} onChange={(e) => setFilter("to", e.target.value)} />
+                    <input type="date" className="input input-bordered input-sm w-full min-w-0" value={filters.to} onChange={(e) => setFilter("to", e.target.value)} />
                 </label>
-                <label className="form-control">
+                <label className="form-control min-w-0">
                     <span className="label-text mb-1">{L.type}</span>
-                    <select className="select select-bordered select-sm" value={filters.type} onChange={(e) => setType(e.target.value)}>
+                    <select className="select select-bordered select-sm w-full min-w-0" value={filters.type} onChange={(e) => setType(e.target.value)}>
                         <option value="">{L.all}</option>
                         <option value="expense">{L.expense}</option>
                         <option value="income">{L.income}</option>
@@ -149,9 +149,9 @@ const EntriesPage = () => {
                         <option value="loan">{L.loan}</option>
                     </select>
                 </label>
-                <label className="form-control">
+                <label className="form-control min-w-0">
                     <span className="label-text mb-1">{refLabel}</span>
-                    <select className="select select-bordered select-sm" value={filters.refId} disabled={refOptions.length === 0} onChange={(e) => setFilter("refId", e.target.value)}>
+                    <select className="select select-bordered select-sm w-full min-w-0" value={filters.refId} disabled={refOptions.length === 0} onChange={(e) => setFilter("refId", e.target.value)}>
                         <option value="">{L.all}</option>
                         {refOptions.map((g) =>
                             filters.type === "" ? (
@@ -172,20 +172,20 @@ const EntriesPage = () => {
                         )}
                     </select>
                 </label>
-                <label className="form-control">
+                <label className="form-control min-w-0">
                     <span className="label-text mb-1">{L.search}</span>
-                    <input className="input input-bordered input-sm" value={filters.q} onChange={(e) => setFilter("q", e.target.value)} />
+                    <input className="input input-bordered input-sm w-full min-w-0" value={filters.q} onChange={(e) => setFilter("q", e.target.value)} />
                 </label>
                 {showTags && (
-                    <label className="form-control">
+                    <label className="form-control min-w-0">
                         <span className="label-text mb-1">{L.filterTag}</span>
-                        <input className="input input-bordered input-sm w-32" value={filters.tag} onChange={(e) => setFilter("tag", e.target.value)} />
+                        <input className="input input-bordered input-sm w-full md:w-32" value={filters.tag} onChange={(e) => setFilter("tag", e.target.value)} />
                     </label>
                 )}
                 {showPayment && (
-                    <label className="form-control">
+                    <label className="form-control min-w-0">
                         <span className="label-text mb-1">{L.filterPayment}</span>
-                        <select className="select select-bordered select-sm" value={filters.paymentMethod} onChange={(e) => setFilter("paymentMethod", e.target.value)}>
+                        <select className="select select-bordered select-sm w-full min-w-0" value={filters.paymentMethod} onChange={(e) => setFilter("paymentMethod", e.target.value)}>
                             <option value="">{L.all}</option>
                             {paymentMethods.map((m) => (
                                 <option key={m} value={m}>
@@ -201,7 +201,7 @@ const EntriesPage = () => {
                 </label>
             </div>
 
-            <div className="flex flex-wrap gap-4 text-sm px-1">
+            <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-sm px-1 md:flex md:flex-wrap">
                 <span>
                     {L.entriesTotal}: <b>{fmt(data.total)}</b>
                 </span>
@@ -269,8 +269,13 @@ const EntriesPage = () => {
                 </div>
             )}
 
-            <div className="overflow-x-auto bg-base-100 border border-base-300 rounded-box">
-                <table className="xl-table min-w-[640px]">
+            <label className="flex md:hidden items-center gap-2 px-1 text-sm">
+                <input type="checkbox" className="checkbox checkbox-sm" checked={allOnPage} onChange={toggleAll} />
+                {L.selectAllPage}
+            </label>
+
+            <div className="md:overflow-x-auto md:bg-base-100 md:border md:border-base-300 md:rounded-box">
+                <table className="xl-table xl-cards md:min-w-[640px]">
                     <thead>
                         <tr>
                             <th className="w-8">
@@ -308,26 +313,26 @@ const EntriesPage = () => {
                                 const isLoanRow = !!e.person;
                                 const ref = e.type === "expense" ? categoryById[e.categoryId] : e.type === "withdrawal" || e.type === "deposit" || e.type === "transfer" || isLoanRow ? null : sourceById[e.sourceId];
                                 return (
-                                    <tr key={e._id} className={selected.has(e._id) ? "!bg-primary/10" : ""}>
-                                        <td className="text-center">
-                                            <input type="checkbox" className="checkbox checkbox-xs" aria-label={L.selectedCount.replace("{n}", 1)} checked={selected.has(e._id)} onChange={() => toggle(e._id)} />
+                                    <tr key={e._id} className={selected.has(e._id) ? "!bg-primary/10" : "max-md:!bg-base-100"}>
+                                        <td className="card-corner text-center">
+                                            <input type="checkbox" className="checkbox checkbox-sm md:checkbox-xs" aria-label={L.selectedCount.replace("{n}", 1)} checked={selected.has(e._id)} onChange={() => toggle(e._id)} />
                                         </td>
-                                        <td className="whitespace-nowrap">{fmtDate(e.dateKey)}</td>
-                                        <td className="text-center">
+                                        <td data-label={L.date} className="whitespace-nowrap">{fmtDate(e.dateKey)}</td>
+                                        <td data-label={L.type} className="md:text-center">
                                             <span className={`badge badge-sm ${TYPE_BADGE[e.type]}`}>{TYPE_LABEL[e.type] ? L[TYPE_LABEL[e.type]] : e.type}</span>
                                         </td>
-                                        <td style={{ backgroundColor: ref ? `${ref.color}33` : undefined }}>{e.type === "transfer" ? `${placeName(e.fromAccount)} → ${placeName(e.toAccount)}` : isLoanRow ? e.person : ref?.name || "-"}
+                                        <td data-label={`${L.category} / ${L.source}`} className="card-full" style={{ backgroundColor: ref ? `${ref.color}33` : undefined }}>{e.type === "transfer" ? `${placeName(e.fromAccount)} → ${placeName(e.toAccount)}` : isLoanRow ? e.person : ref?.name || "-"}
                                             {e.accountId && accountById[e.accountId] && <span className="badge badge-ghost badge-xs ml-1">{accountById[e.accountId].name}</span>}
                                         </td>
-                                        <td>
+                                        <td data-label={L.description} className={e.description ? "card-full" : "hidden md:table-cell"}>
                                             {e.recurringId && <FaRedo className="inline mr-1 opacity-50 text-[10px]" title={L.autoBadge}></FaRedo>}
                                             {e.description}
                                         </td>
-                                        {showTags && <td className="text-xs">{(e.tags || []).map((t) => `#${t}`).join(" ")}</td>}
-                                        {showPayment && <td className="text-xs">{e.paymentMethod}</td>}
-                                        <td className="xl-num">{fmt(e.amount)}</td>
-                                        <td>
-                                            <div className="flex gap-1 justify-center">
+                                        {showTags && <td data-label={L.tagsField} className={`text-xs ${e.tags?.length ? "" : "max-md:!hidden"}`}>{(e.tags || []).map((t) => `#${t}`).join(" ")}</td>}
+                                        {showPayment && <td data-label={L.paymentMethodField} className={`text-xs ${e.paymentMethod ? "" : "max-md:!hidden"}`}>{e.paymentMethod}</td>}
+                                        <td data-label={L.amount} className="xl-num max-md:text-base max-md:font-bold">{fmt(e.amount)}</td>
+                                        <td className="card-full">
+                                            <div className="flex gap-1 justify-end md:justify-center">
                                                 {filters.deleted ? (
                                                     <button type="button" className="btn btn-ghost btn-xs" title={L.restore} onClick={() => onRestore(e)}>
                                                         <FaTrashRestore></FaTrashRestore>

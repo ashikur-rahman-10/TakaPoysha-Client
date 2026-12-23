@@ -140,8 +140,8 @@ const CatalogManager = ({ kind, sourceKind = "income" }) => {
                 </label>
             </div>
 
-            <div className="overflow-x-auto">
-                <table className="xl-table">
+            <div className="md:overflow-x-auto">
+                <table className="xl-table xl-cards">
                     <thead>
                         <tr>
                             <th className="w-10">#</th>
@@ -166,26 +166,26 @@ const CatalogManager = ({ kind, sourceKind = "income" }) => {
                     <tbody>
                         {visible.map((item, index) => (
                             <tr key={item._id} className={item.isActive ? "" : "opacity-50"}>
-                                <td className="text-center">{index + 1}</td>
-                                <td>
+                                <td className="max-md:!hidden text-center">{index + 1}</td>
+                                <td className="card-full">
                                     <span className="block h-4 w-full rounded-sm" style={{ backgroundColor: item.color }}></span>
                                 </td>
-                                <td style={{ backgroundColor: `${item.color}33` }}>{item.names?.en || (lang === "en" ? pickName(item, "en") : "") || item.name}</td>
-                                <td style={{ backgroundColor: `${item.color}33` }}>{item.names?.bn || ""}</td>
+                                <td data-label={L.nameEn} style={{ backgroundColor: `${item.color}33` }}>{item.names?.en || (lang === "en" ? pickName(item, "en") : "") || item.name}</td>
+                                <td data-label={L.nameBn} style={{ backgroundColor: `${item.color}33` }}>{item.names?.bn || ""}</td>
                                 {isCategory ? (
                                     <>
-                                        <td className="text-center">{item.isFocus ? L.yes : ""}</td>
-                                        <td className="xl-num">{item.monthlyBudget || ""}</td>
+                                        <td data-label={L.focusCategory} className="md:text-center">{item.isFocus ? L.yes : ""}</td>
+                                        <td data-label={L.monthlyBudget} className="xl-num">{item.monthlyBudget || ""}</td>
                                     </>
                                 ) : (
                                     <>
-                                        <td>{L.groups[item.group]}</td>
-                                        <td>{item.receivedIn === "wallet" ? L.inWallet : L.inBank}</td>
+                                        <td data-label={L.group}>{L.groups[item.group]}</td>
+                                        <td data-label={L.receivedIn}>{item.receivedIn === "wallet" ? L.inWallet : L.inBank}</td>
                                     </>
                                 )}
-                                <td className="text-center">{item.isActive ? L.yes : L.archived}</td>
-                                <td>
-                                    <div className="flex gap-1 justify-center">
+                                <td data-label={L.active} className="md:text-center">{item.isActive ? L.yes : L.archived}</td>
+                                <td className="card-full">
+                                    <div className="flex gap-1 justify-end md:justify-center">
                                         <button type="button" className="btn btn-ghost btn-xs" title={L.moveUp} onClick={() => move(index, -1)}>
                                             <FaArrowUp></FaArrowUp>
                                         </button>

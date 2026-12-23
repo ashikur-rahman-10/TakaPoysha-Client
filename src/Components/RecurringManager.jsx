@@ -101,8 +101,8 @@ const RecurringManager = () => {
                 <FaPlus></FaPlus> {L.addRecurring}
             </button>
 
-            <div className="overflow-x-auto">
-                <table className="xl-table min-w-[640px]">
+            <div className="md:overflow-x-auto">
+                <table className="xl-table xl-cards md:min-w-[640px]">
                     <thead>
                         <tr>
                             <th>{L.type}</th>
@@ -126,18 +126,18 @@ const RecurringManager = () => {
                         )}
                         {items.map((item) => (
                             <tr key={item._id} className={item.isActive ? "" : "opacity-50"}>
-                                <td>{L[TYPES.find((t) => t.type === item.type).label]}</td>
-                                <td>{label(item)}</td>
-                                <td>{item.description}</td>
-                                <td className="xl-num">{fmt(item.amount)}</td>
-                                <td className="text-center">
+                                <td data-label={L.type}>{L[TYPES.find((t) => t.type === item.type).label]}</td>
+                                <td data-label={`${L.category} / ${L.source}`}>{label(item)}</td>
+                                <td data-label={L.description} className="card-full">{item.description}</td>
+                                <td data-label={L.amount} className="xl-num">{fmt(item.amount)}</td>
+                                <td data-label={L.dayOfMonth} className="md:text-center">
                                     {item.dayOfMonth} {!item.isActive && <span className="badge badge-ghost badge-sm">{L.paused}</span>}
                                 </td>
-                                <td className="whitespace-nowrap">
+                                <td data-label={`${L.startMonth} - ${L.endMonth}`} className="card-full whitespace-nowrap">
                                     {item.startMonth} - {item.endMonth || "∞"}
                                 </td>
-                                <td>
-                                    <div className="flex gap-1 justify-center">
+                                <td className="card-full">
+                                    <div className="flex gap-1 justify-end md:justify-center">
                                         <button type="button" className="btn btn-ghost btn-xs" title={L.edit} onClick={() => openForm(item)}>
                                             <FaEdit></FaEdit>
                                         </button>
@@ -184,7 +184,7 @@ const RecurringManager = () => {
                         <span className="label-text mb-1">{L.description}</span>
                         <input className="input input-bordered input-sm" {...register("description")} />
                     </label>
-                    <div className="grid grid-cols-2 gap-3">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <label className="form-control">
                             <span className="label-text mb-1">{L.amount}</span>
                             <input type="number" step="any" className={`input input-bordered input-sm ${formState.errors.amount ? "input-error" : ""}`} {...register("amount", { required: true, validate: (v) => Number(v) !== 0 })} />
@@ -195,7 +195,7 @@ const RecurringManager = () => {
                         </label>
                     </div>
                     <p className="text-xs opacity-60 -mt-2">{L.dayOfMonthHelp}</p>
-                    <div className="grid grid-cols-2 gap-3">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <label className="form-control">
                             <span className="label-text mb-1">{L.startMonth}</span>
                             <input type="month" className="input input-bordered input-sm" {...register("startMonth", { required: true })} />

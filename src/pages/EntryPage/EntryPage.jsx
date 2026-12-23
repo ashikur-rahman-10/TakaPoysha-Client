@@ -42,9 +42,9 @@ const EntryPage = () => {
                         {L.today}
                     </button>
                 )}
-                <div role="tablist" className="tabs tabs-boxed ml-auto bg-base-100 flex-wrap">
+                <div role="tablist" className="grid grid-cols-3 gap-1 w-full sm:flex sm:flex-wrap sm:w-auto sm:ml-auto tabs tabs-wrap tabs-boxed bg-base-100">
                     {tabs.map((t) => (
-                        <button key={t.type} type="button" role="tab" className={`tab ${type === t.type ? "tab-active" : ""}`} onClick={() => setType(t.type)}>
+                        <button key={t.type} type="button" role="tab" className={`tab h-auto min-h-9 leading-tight py-1 ${type === t.type ? "tab-active" : ""}`} onClick={() => setType(t.type)}>
                             {L[t.label]}
                         </button>
                     ))}
@@ -57,9 +57,9 @@ const EntryPage = () => {
             {type === "inflow" && <div className="text-sm opacity-80 px-1">{L.otherCashInHelp}</div>}
             {type === "loan" && (
                 <div className="space-y-2">
-                    <div className="join flex-wrap">
+                    <div className="grid grid-cols-2 gap-1 sm:flex sm:flex-wrap">
                         {LOAN_KINDS.map((k) => (
-                            <button key={k.type} type="button" className={`btn btn-sm join-item ${loanType === k.type ? "btn-primary" : "btn-outline"}`} onClick={() => setLoanType(k.type)}>
+                            <button key={k.type} type="button" className={`btn btn-sm h-auto py-1 ${loanType === k.type ? "btn-primary" : "btn-outline"}`} onClick={() => setLoanType(k.type)}>
                                 {L[k.label]}
                             </button>
                         ))}

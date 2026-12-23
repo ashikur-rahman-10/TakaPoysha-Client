@@ -60,3 +60,123 @@ body {
 [data-theme="dark"] .logo-light {
     display: none;
 }
+
+/* ===================== Responsive (screen only, print is not affected) ===================== */
+.badge {
+    white-space: nowrap;
+}
+
+/* Wide month-by-month tables scroll sideways; the first column stays in place */
+@media screen {
+    .xl-sticky th:first-child,
+    .xl-sticky td:first-child {
+        position: sticky;
+        left: 0;
+        z-index: 1;
+    }
+    .xl-sticky th:first-child {
+        @apply bg-primary;
+    }
+    .xl-sticky td:first-child {
+        @apply bg-base-100;
+        min-width: 4.5rem;
+        max-width: 9rem;
+    }
+}
+
+@media (pointer: coarse) {
+    .btn-xs {
+        min-height: 2.25rem;
+        min-width: 2.25rem;
+    }
+}
+
+@media screen and (max-width: 767px) {
+    body {
+        font-size: 14px;
+    }
+    /* 16px stops iPhone from zooming in when a field is focused */
+    input:not([type="checkbox"]):not([type="radio"]),
+    select,
+    textarea {
+        font-size: 16px !important;
+    }
+
+    /* .xl-cards: every table row becomes a card. data-label is the small title of a cell. */
+    .xl-cards,
+    .xl-cards > tbody,
+    .xl-cards > tfoot {
+        display: block;
+        width: 100%;
+    }
+    .xl-cards > thead {
+        display: none;
+    }
+    .xl-cards > tbody > tr,
+    .xl-cards > tfoot > tr {
+        position: relative;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: 0.75rem;
+        row-gap: 0.375rem;
+        @apply border border-base-300 rounded-lg p-2.5 mb-2;
+    }
+    .xl-cards > tbody > tr > td,
+    .xl-cards > tfoot > tr > td {
+        display: block;
+        min-width: 0;
+        border: 0;
+        padding: 0.125rem 0.25rem;
+        overflow-wrap: anywhere;
+        text-align: left;
+        border-radius: 0.25rem;
+    }
+    .xl-cards td[data-label]::before {
+        content: attr(data-label);
+        display: block;
+        font-size: 11px;
+        font-weight: 600;
+        opacity: 0.6;
+    }
+    .xl-cards td.card-full,
+    .xl-cards td[colspan] {
+        grid-column: 1 / -1;
+    }
+    .xl-cards td:empty {
+        display: none;
+    }
+    .xl-cards td.card-corner {
+        position: absolute;
+        top: 0.375rem;
+        right: 0.375rem;
+        padding: 0;
+    }
+    .xl-cards .xl-input {
+        @apply border border-base-300 bg-base-100 px-2;
+        min-height: 2.5rem;
+    }
+}
+
+/* daisyUI puts every .tab in row 1, so many tabs overlap on a phone. Let them wrap to new rows. */
+.tabs-wrap > .tab {
+    grid-row-start: auto;
+    white-space: normal;
+}
+
+/* tablet / small laptop: tighter cells so list tables fit without sideways scrolling */
+@media screen and (min-width: 768px) and (max-width: 1279px) {
+    .xl-cards th {
+        white-space: normal;
+    }
+    .xl-cards th,
+    .xl-cards td {
+        padding-left: 0.25rem;
+        padding-right: 0.25rem;
+    }
+}
+
+@media screen and (max-width: 767px) {
+    .xl-cards td.card-full.text-right {
+        text-align: right;
+    }
+}

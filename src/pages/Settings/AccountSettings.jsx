@@ -67,7 +67,7 @@ const AccountSettings = () => {
             <section>
                 <h3 className={section}>{L.profile}</h3>
                 <form onSubmit={profile.handleSubmit(onProfile)} className="space-y-3">
-                    <div className="text-sm">
+                    <div className="text-sm break-words">
                         <span className="opacity-70">{L.email}:</span> <b>{user?.email}</b>
                         <br />
                         <span className="opacity-70">{L.signedInWith}:</span> {providerText}
@@ -123,7 +123,7 @@ const AccountSettings = () => {
                 <h3 className="font-semibold text-error border-b border-error/40 pb-1 mb-3">{L.deleteAccountTitle}</h3>
                 <p className="text-sm opacity-80 mb-2">{L.deleteAccountHelp}</p>
                 <div className="flex flex-wrap items-center gap-2">
-                    <input className="input input-bordered input-sm" placeholder={L.typeDeleteConfirm} value={confirmText} onChange={(e) => setConfirmText(e.target.value)} />
+                    <input className="input input-bordered input-sm w-full sm:w-auto" placeholder={L.typeDeleteConfirm} value={confirmText} onChange={(e) => setConfirmText(e.target.value)} />
                     <button type="button" className="btn btn-error btn-sm" disabled={confirmText !== "DELETE" || deleting} onClick={onDelete}>
                         {deleting ? <span className="loading loading-spinner loading-xs"></span> : L.deleteAccountBtn}
                     </button>

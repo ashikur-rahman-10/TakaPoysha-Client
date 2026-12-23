@@ -115,7 +115,7 @@ const StatementModal = ({ statement, data, onClose }) => {
         return (
             <>
                 <div className="overflow-x-auto">
-                    <table className="xl-table">
+                    <table className="xl-table xl-sticky">
                         <thead>
                             <tr>
                                 <th>{L.monthCol}</th>
@@ -231,7 +231,7 @@ const StatementModal = ({ statement, data, onClose }) => {
 
     return (
         <Modal open={!!statement} title={statement ? `${statement.title} - ${data.fromMonth} / ${data.toMonth}` : ""} onClose={onClose} wide>
-            <div className="max-h-[70vh] overflow-y-auto pr-1">{statement && (isServer ? renderBlocks() : renderDerived())}</div>
+            <div className="max-h-[60dvh] sm:max-h-[70vh] overflow-y-auto pr-1">{statement && (isServer ? renderBlocks() : renderDerived())}</div>
             <div className="modal-action">
                 <button type="button" className="btn btn-sm" onClick={onClose}>
                     {L.close}

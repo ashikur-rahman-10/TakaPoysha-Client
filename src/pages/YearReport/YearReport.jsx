@@ -42,24 +42,24 @@ const YearReport = () => {
     return (
         <div className="space-y-3">
             <div className="flex flex-wrap items-center gap-2 print:hidden">
-                <h1 className="text-xl font-semibold text-primary mr-2">{L.yearReport}</h1>
+                <h1 className="text-xl font-semibold text-primary mr-2 w-full sm:w-auto">{L.yearReport}</h1>
                 <button type="button" className="btn btn-outline btn-sm btn-square" onClick={() => setYear(year - 1)}>
                     <FaChevronLeft></FaChevronLeft>
                 </button>
                 <input
                     type="number"
-                    className="input input-bordered input-sm w-24"
+                    className="input input-bordered input-sm flex-1 sm:flex-none sm:w-24 min-w-0"
                     value={year}
                     onChange={(e) => Number(e.target.value) > 1999 && setYear(Number(e.target.value))}
                 />
                 <button type="button" className="btn btn-outline btn-sm btn-square" onClick={() => setYear(year + 1)}>
                     <FaChevronRight></FaChevronRight>
                 </button>
-                <div className="ml-auto flex gap-2">
-                    <button type="button" className="btn btn-outline btn-sm gap-1" disabled={!data} onClick={onExcel}>
+                <div className="flex gap-2 w-full sm:w-auto sm:ml-auto">
+                    <button type="button" className="btn btn-outline btn-sm gap-1 flex-1 sm:flex-none" disabled={!data} onClick={onExcel}>
                         <FaFileExcel></FaFileExcel> {L.exportExcel}
                     </button>
-                    <button type="button" className="btn btn-outline btn-sm gap-1" disabled={!data} onClick={printAsPdf}>
+                    <button type="button" className="btn btn-outline btn-sm gap-1 flex-1 sm:flex-none" disabled={!data} onClick={printAsPdf}>
                         <FaFilePdf></FaFilePdf> {L.exportPdf}
                     </button>
                 </div>

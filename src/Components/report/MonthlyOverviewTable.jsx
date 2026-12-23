@@ -18,7 +18,7 @@ const MonthlyOverviewTable = ({ data }) => {
 
     return (
         <div className="overflow-x-auto">
-            <table className="xl-table min-w-[1500px]">
+            <table className="xl-table xl-sticky min-w-[1500px]">
                 <thead>
                     <tr>
                         <th>{L.monthCol}</th>

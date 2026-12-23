@@ -197,8 +197,8 @@ const Dashboard = () => {
                     title={!editing && open ? L.statementHint : undefined}
                     onClick={() => !editing && open && open()}
                 >
-                    <div className="text-xs leading-tight opacity-70 truncate">{title}</div>
-                    <div className={`text-xl md:text-2xl font-bold mt-0.5 truncate ${TONE[toneName] || ""}`}>{value}</div>
+                    <div className="text-xs leading-tight opacity-70 break-words">{title}</div>
+                    <div className={`text-lg sm:text-xl md:text-2xl font-bold mt-0.5 break-words ${TONE[toneName] || ""}`}>{value}</div>
                 </div>
             </div>
         );
@@ -294,20 +294,20 @@ const Dashboard = () => {
                 </select>
                 {preset === "custom" && (
                     <>
-                        <input type="month" className="input input-bordered input-sm" value={custom.from} onChange={(e) => e.target.value && setCustom({ ...custom, from: e.target.value })} title={L.fromMonth} />
-                        <input type="month" className="input input-bordered input-sm" value={custom.to} onChange={(e) => e.target.value && setCustom({ ...custom, to: e.target.value })} title={L.toMonth} />
+                        <input type="month" className="input input-bordered input-sm w-full sm:w-auto" value={custom.from} onChange={(e) => e.target.value && setCustom({ ...custom, from: e.target.value })} title={L.fromMonth} />
+                        <input type="month" className="input input-bordered input-sm w-full sm:w-auto" value={custom.to} onChange={(e) => e.target.value && setCustom({ ...custom, to: e.target.value })} title={L.toMonth} />
                     </>
                 )}
-                <div className="ml-auto flex flex-wrap gap-2">
-                    <button type="button" className="btn btn-outline btn-sm gap-1" onClick={printAsPdf}>
+                <div className="flex gap-2 w-full sm:w-auto sm:ml-auto">
+                    <button type="button" className="btn btn-outline btn-sm gap-1 flex-1 sm:flex-none" onClick={printAsPdf}>
                         <FaFilePdf></FaFilePdf> {L.exportPdf}
                     </button>
                     {editing ? (
-                        <button type="button" className="btn btn-primary btn-sm gap-1" onClick={done}>
+                        <button type="button" className="btn btn-primary btn-sm gap-1 flex-1 sm:flex-none" onClick={done}>
                             <FaCheck></FaCheck> {L.doneEditing}
                         </button>
                     ) : (
-                        <button type="button" className="btn btn-primary btn-sm gap-1" onClick={() => setEditing(true)}>
+                        <button type="button" className="btn btn-primary btn-sm gap-1 flex-1 sm:flex-none" onClick={() => setEditing(true)}>
                             <FaCog></FaCog> {L.customize}
                         </button>
                     )}
@@ -318,7 +318,7 @@ const Dashboard = () => {
 
             {editing && (
                 <div className="bg-base-100 border border-primary/40 rounded-box p-3 flex flex-wrap items-center gap-2 print:hidden">
-                    <select className="select select-bordered select-sm" value={pick} onChange={(e) => add(e.target.value)}>
+                    <select className="select select-bordered select-sm w-full sm:w-auto" value={pick} onChange={(e) => add(e.target.value)}>
                         <option value="">{L.pickWidget}</option>
                         {WIDGETS.map((w) => (
                             <option key={w.type} value={w.type}>

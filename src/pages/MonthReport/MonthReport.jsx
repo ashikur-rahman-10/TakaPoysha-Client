@@ -78,13 +78,13 @@ const MonthReport = () => {
     return (
         <div className="space-y-3">
             <div className="flex flex-wrap items-center gap-2 print:hidden">
-                <h1 className="text-xl font-semibold text-primary mr-2">{L.monthReport}</h1>
+                <h1 className="text-xl font-semibold text-primary mr-2 w-full sm:w-auto">{L.monthReport}</h1>
                 <button type="button" className="btn btn-outline btn-sm btn-square" onClick={() => setMonthKey(shiftMonth(monthKey, -1))}>
                     <FaChevronLeft></FaChevronLeft>
                 </button>
                 <input
                     type="month"
-                    className="input input-bordered input-sm"
+                    className="input input-bordered input-sm flex-1 min-w-0 px-2 sm:px-3 sm:flex-none"
                     value={monthKey}
                     onChange={(e) => e.target.value && setMonthKey(e.target.value)}
                     title={title}
@@ -95,11 +95,12 @@ const MonthReport = () => {
                 <button type="button" className="btn btn-ghost btn-sm" onClick={() => setMonthKey(today.slice(0, 7))}>
                     {L.thisMonth}
                 </button>
-                <span className="ml-auto font-semibold">{title}</span>
-                <button type="button" className="btn btn-outline btn-sm gap-1" disabled={!report} onClick={() => exportMonthExcel(report, { L, categoryById, sourceById })}>
+                <div className="basis-full sm:hidden"></div>
+                <span className="hidden sm:inline ml-auto font-semibold">{title}</span>
+                <button type="button" className="btn btn-outline btn-sm gap-1 flex-1 sm:flex-none" disabled={!report} onClick={() => exportMonthExcel(report, { L, categoryById, sourceById })}>
                     <FaFileExcel></FaFileExcel> {L.exportExcel}
                 </button>
-                <button type="button" className="btn btn-outline btn-sm gap-1" disabled={!report} onClick={printAsPdf}>
+                <button type="button" className="btn btn-outline btn-sm gap-1 flex-1 sm:flex-none" disabled={!report} onClick={printAsPdf}>
                     <FaFilePdf></FaFilePdf> {L.exportPdf}
                 </button>
             </div>
@@ -113,7 +114,7 @@ const MonthReport = () => {
 
             {report && (
                 <div className={loading ? "opacity-60 pointer-events-none" : ""}>
-                    <div className="grid gap-3 grid-cols-1 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_340px]">
+                    <div className="grid gap-3 grid-cols-1 xl:grid-cols-[minmax(0,1fr)_340px] xl:grid-rows-[auto_1fr] min-[1800px]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_340px] min-[1800px]:grid-rows-none xl:items-start">
                         <EntryTables type="expense" rows={report.expenses} total={report.expense} onEdit={setEditing} onPatch={patchEntry}></EntryTables>
                         <div className="space-y-3 min-w-0">
                             <EntryTables type="income" rows={report.incomes} total={report.income.total} onEdit={setEditing} onPatch={patchEntry}></EntryTables>
@@ -121,7 +122,7 @@ const MonthReport = () => {
                             <EntryTables type="inflow" rows={report.inflowList} total={report.inflow.total} onEdit={setEditing} onPatch={patchEntry}></EntryTables>
                             {report.loanList.length > 0 && <EntryTables type="loan" rows={report.loanList} total={0} onEdit={setEditing} onPatch={patchEntry}></EntryTables>}
                         </div>
-                        <div className="space-y-3 order-first xl:order-last">
+                        <div className="space-y-3 min-w-0 order-first xl:order-last xl:col-start-2 xl:row-start-1 xl:row-span-2 min-[1800px]:col-start-3 min-[1800px]:row-span-1">
                             <SummaryPanel report={report} onSave={saveMonth}></SummaryPanel>
                             <CashCountPanel report={report} onSave={saveMonth}></CashCountPanel>
                         </div>
