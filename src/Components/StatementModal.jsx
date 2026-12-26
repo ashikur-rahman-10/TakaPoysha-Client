@@ -67,9 +67,9 @@ const StatementModal = ({ statement, data, onClose }) => {
         const sumOf = (fn) => months.reduce((x, m) => x + fn(m), 0);
         const tables = {
             saved: {
-                head: [L.income, L.withdrawShort, L.savedShort, L.savingsRate],
-                row: (m) => [fmt(m.income), fmt(m.withdrawals), <span className={neg(m.saved)}>{fmt(m.saved)}</span>, rate(m.savingsRate)],
-                foot: [fmt(t.income), fmt(t.withdrawals), <span className={neg(t.saved)}>{fmt(t.saved)}</span>, rate(t.savingsRate)],
+                head: [L.income, L.withdrawShort, L.bankExpenseShort, L.savedShort, L.savingsRate],
+                row: (m) => [fmt(m.income), fmt(m.withdrawals), fmt(m.expenseBank || 0), <span className={neg(m.saved)}>{fmt(m.saved)}</span>, rate(m.savingsRate)],
+                foot: [fmt(t.income), fmt(t.withdrawals), fmt(sumOf((m) => m.expenseBank || 0)), <span className={neg(t.saved)}>{fmt(t.saved)}</span>, rate(t.savingsRate)],
                 note: L.savedNote,
             },
             surplus: {
@@ -85,14 +85,14 @@ const StatementModal = ({ statement, data, onClose }) => {
                 note: L.totalMoneyNote,
             },
             bank: {
-                head: [L.openingShort, L.bankIncomeCol, L.bankOtherCol, L.transfersShort, L.withdrawShort, L.closingShort],
-                row: (m) => [fmt(m.bankOpening), fmt(m.incomeToBank), fmt(m.inflowToBank + m.deposits), fmt(m.tBank), fmt(m.withdrawals), <span className={neg(m.bankClosing)}>{fmt(m.bankClosing)}</span>],
-                foot: [fmt(months[0].bankOpening), fmt(sumOf((m) => m.incomeToBank)), fmt(sumOf((m) => m.inflowToBank + m.deposits)), fmt(sumOf((m) => m.tBank)), fmt(t.withdrawals), fmt(data.closing.bank)],
+                head: [L.openingShort, L.bankIncomeCol, L.bankOtherCol, L.transfersShort, L.withdrawShort, L.bankExpenseShort, L.closingShort],
+                row: (m) => [fmt(m.bankOpening), fmt(m.incomeToBank), fmt(m.inflowToBank + m.deposits), fmt(m.tBank), fmt(m.withdrawals), fmt(m.expenseBank || 0), <span className={neg(m.bankClosing)}>{fmt(m.bankClosing)}</span>],
+                foot: [fmt(months[0].bankOpening), fmt(sumOf((m) => m.incomeToBank)), fmt(sumOf((m) => m.inflowToBank + m.deposits)), fmt(sumOf((m) => m.tBank)), fmt(t.withdrawals), fmt(sumOf((m) => m.expenseBank || 0)), fmt(data.closing.bank)],
             },
             wallet: {
                 head: [L.openingShort, L.withdrawShort, L.inflowShort, L.walletIncomeCol, L.loanIn, L.loanOut, L.adjustmentShort, L.expense, L.depositShort, L.transfersShort, L.closingShort],
-                row: (m) => [fmt(m.walletOpening), fmt(m.withdrawals), fmt(m.inflow - m.inflowToBank - m.inflowAcct), fmt(m.incomeToWallet), fmt(m.loanIn - m.loanInAcct), fmt(m.loanOut - m.loanOutAcct), fmt(m.adjustment), fmt(m.expense - m.expenseAcct), fmt(m.deposits), fmt(m.tWallet), fmt(m.walletClosing)],
-                foot: [fmt(months[0].walletOpening), fmt(t.withdrawals), fmt(t.inflow - sumOf((m) => m.inflowToBank + m.inflowAcct)), fmt(sumOf((m) => m.incomeToWallet)), fmt(sumOf((m) => m.loanIn - m.loanInAcct)), fmt(sumOf((m) => m.loanOut - m.loanOutAcct)), fmt(t.adjustment), fmt(t.expense - sumOf((m) => m.expenseAcct)), fmt(t.deposits), fmt(sumOf((m) => m.tWallet)), fmt(data.closing.wallet)],
+                row: (m) => [fmt(m.walletOpening), fmt(m.withdrawals), fmt(m.inflow - m.inflowToBank - m.inflowAcct), fmt(m.incomeToWallet), fmt(m.loanIn - m.loanInAcct), fmt(m.loanOut - m.loanOutAcct), fmt(m.adjustment), fmt(m.expense - m.expenseAcct - (m.expenseBank || 0)), fmt(m.deposits), fmt(m.tWallet), fmt(m.walletClosing)],
+                foot: [fmt(months[0].walletOpening), fmt(t.withdrawals), fmt(t.inflow - sumOf((m) => m.inflowToBank + m.inflowAcct)), fmt(sumOf((m) => m.incomeToWallet)), fmt(sumOf((m) => m.loanIn - m.loanInAcct)), fmt(sumOf((m) => m.loanOut - m.loanOutAcct)), fmt(t.adjustment), fmt(t.expense - sumOf((m) => m.expenseAcct + (m.expenseBank || 0))), fmt(t.deposits), fmt(sumOf((m) => m.tWallet)), fmt(data.closing.wallet)],
             },
             avgMonthly: {
                 head: [L.expense, L.avgDayShort],

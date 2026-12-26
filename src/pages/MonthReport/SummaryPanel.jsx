@@ -83,6 +83,7 @@ const SummaryPanel = ({ report, onSave, afterWallet }) => {
                     {bank.deposits !== 0 && <Row label={L.bankDeposited}>{fmt(bank.deposits)}</Row>}
                     {bank.transfers !== 0 && <Row label={L.bankTransfers}>{fmt(bank.transfers)}</Row>}
                     <Row label={L.bankWithdrawn}>{fmt(bank.withdrawals)}</Row>
+                    {!!bank.expense && <Row label={L.bankExpense}>{fmt(bank.expense)}</Row>}
                     <Row label={L.bankAdjustment}>
                         <input
                             type="number"

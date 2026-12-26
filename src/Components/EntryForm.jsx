@@ -183,7 +183,7 @@ const EntryForm = ({ type, dateKey, onSaved }) => {
                 type,
                 dateKey,
                 rows: filled.map((r) => ({
-                    ...(accountId && multiWallet ? { accountId } : {}),
+                    ...(accountId === "bank" ? (isExpense ? { fromBank: true } : {}) : accountId && multiWallet ? { accountId } : {}),
                     ...(hasRef ? { [refField]: r.refId } : {}),
                     ...(isLoan ? { person: r.person.trim() } : {}),
                     description: (r.description || "").trim(),
@@ -221,16 +221,18 @@ const EntryForm = ({ type, dateKey, onSaved }) => {
                     </button>
                 </div>
             )}
-            {multiWallet && activeAccounts.length > 0 && type !== "withdrawal" && type !== "deposit" && (
+            {(isExpense || (multiWallet && activeAccounts.length > 0 && type !== "withdrawal" && type !== "deposit")) && (
                 <label className="form-control max-w-xs">
-                    <span className="label-text mb-1">{L.paidFromAccount}</span>
+                    <span className="label-text mb-1">{isExpense ? L.paidFrom : L.paidFromAccount}</span>
                     <select className="select select-bordered select-sm" value={accountId} onChange={(e) => setAccountId(e.target.value)}>
-                        <option value="">{L.mainWalletBank}</option>
-                        {activeAccounts.map((a) => (
-                            <option key={a._id} value={a._id}>
-                                {a.name}
-                            </option>
-                        ))}
+                        <option value="">{isExpense ? L.wallet : L.mainWalletBank}</option>
+                        {isExpense && <option value="bank">{L.bank}</option>}
+                        {multiWallet &&
+                            activeAccounts.map((a) => (
+                                <option key={a._id} value={a._id}>
+                                    {a.name}
+                                </option>
+                            ))}
                     </select>
                 </label>
             )}

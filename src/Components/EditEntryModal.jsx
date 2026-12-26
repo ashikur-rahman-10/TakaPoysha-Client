@@ -43,7 +43,7 @@ const EditEntryModal = ({ entry, onClose, onSaved }) => {
             note: entry.note || "",
             tags: (entry.tags || []).join(", "),
             paymentMethod: entry.paymentMethod || "",
-            accountId: entry.accountId || "",
+            accountId: entry.accountId || (entry.fromBank ? "bank" : ""),
             fromAccount: entry.fromAccount || "",
             toAccount: entry.toAccount || "",
         });
@@ -79,7 +79,8 @@ const EditEntryModal = ({ entry, onClose, onSaved }) => {
                 ...(refKind !== "none" ? { [refField]: data.refId } : {}),
                 ...(isLoan ? { person: data.person } : {}),
                 ...(isTransfer ? { fromAccount: data.fromAccount, toAccount: data.toAccount } : {}),
-                ...(!noAccount && (multiWallet || entry.accountId) ? { accountId: data.accountId || "" } : {}),
+                ...(!noAccount && (multiWallet || entry.accountId) ? { accountId: data.accountId === "bank" ? "" : data.accountId || "" } : {}),
+                ...(type === "expense" ? { fromBank: data.accountId === "bank" } : {}),
                 description: data.description,
                 amount: Number(data.amount),
                 note: data.note,
@@ -147,16 +148,18 @@ const EditEntryModal = ({ entry, onClose, onSaved }) => {
                         ))}
                     </div>
                 )}
-                {!noAccount && (multiWallet || entry?.accountId) && acctList.length > 0 && (
+                {(type === "expense" || (!noAccount && (multiWallet || entry?.accountId) && acctList.length > 0)) && (
                     <label className="form-control">
-                        <span className="label-text mb-1">{L.paidFromAccount}</span>
+                        <span className="label-text mb-1">{type === "expense" ? L.paidFrom : L.paidFromAccount}</span>
                         <select className="select select-bordered select-sm" {...register("accountId")}>
-                            <option value="">{L.mainWalletBank}</option>
-                            {acctList.map((a) => (
-                                <option key={a._id} value={a._id}>
-                                    {a.name}
-                                </option>
-                            ))}
+                            <option value="">{type === "expense" ? L.wallet : L.mainWalletBank}</option>
+                            {type === "expense" && <option value="bank">{L.bank}</option>}
+                            {(multiWallet || entry?.accountId) &&
+                                acctList.map((a) => (
+                                    <option key={a._id} value={a._id}>
+                                        {a.name}
+                                    </option>
+                                ))}
                         </select>
                     </label>
                 )}

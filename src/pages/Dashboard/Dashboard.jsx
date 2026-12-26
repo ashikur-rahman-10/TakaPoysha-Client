@@ -5,6 +5,7 @@ import Panel from "../../Components/Panel";
 import PrintHeader from "../../Components/PrintHeader";
 import StatementModal from "../../Components/StatementModal";
 import BudgetAlerts from "../../Components/BudgetAlerts";
+import AccountBalances from "../../Components/AccountBalances";
 import { WIDGETS, defaultLayout, makeWidget, minimalLayout, widgetByType } from "../../Components/widgets/widgetCatalog";
 import api, { getErrorMessage } from "../../services/api";
 import useSite from "../../Hooks/useSite";
@@ -346,6 +347,7 @@ const Dashboard = () => {
 
             {data && (
                 <div className={`space-y-3 ${loading ? "opacity-60" : ""}`}>
+                    <AccountBalances data={data}></AccountBalances>
                     <div className="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-6 gap-2 md:gap-3">{section("kpi").map((x) => renderCards(x.w, x.index, x.def))}</div>
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">{section("chart").map((x) => renderCharts(x.w, x.index, x.def))}</div>
                     <div className="space-y-3">{section("table").map((x) => renderTables(x.w, x.index, x.def))}</div>

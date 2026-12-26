@@ -101,7 +101,7 @@ const EntryTables = ({ type, rows, total, onEdit, onPatch, fill = false }) => {
                         )}
                         {rows.map((e) => {
                             const ref = isExpense ? categoryById[e.categoryId] : sourceById[e.sourceId];
-                            const extra = [showTags && e.tags?.length ? e.tags.map((t) => `#${t}`).join(" ") : "", showPayment ? e.paymentMethod : ""].filter(Boolean).join(" · ");
+                            const extra = [showTags && e.tags?.length ? e.tags.map((t) => `#${t}`).join(" ") : "", showPayment ? e.paymentMethod : "", e.fromBank ? L.bank : ""].filter(Boolean).join(" · ");
                             return (
                                 <tr key={e._id}>
                                     <td className="whitespace-nowrap min-w-[8.5rem]">

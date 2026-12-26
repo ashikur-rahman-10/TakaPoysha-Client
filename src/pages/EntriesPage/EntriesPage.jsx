@@ -323,6 +323,7 @@ const EntriesPage = () => {
                                         </td>
                                         <td data-label={`${L.category} / ${L.source}`} className="card-full" style={{ backgroundColor: ref ? `${ref.color}33` : undefined }}>{e.type === "transfer" ? `${placeName(e.fromAccount)} → ${placeName(e.toAccount)}` : isLoanRow ? e.person : ref?.name || "-"}
                                             {e.accountId && accountById[e.accountId] && <span className="badge badge-ghost badge-xs ml-1">{accountById[e.accountId].name}</span>}
+                                            {e.fromBank && <span className="badge badge-ghost badge-xs ml-1">{L.bank}</span>}
                                         </td>
                                         <td data-label={L.description} className={e.description ? "card-full" : "hidden md:table-cell"}>
                                             {e.recurringId && <FaRedo className="inline mr-1 opacity-50 text-[10px]" title={L.autoBadge}></FaRedo>}

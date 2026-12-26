@@ -44,7 +44,7 @@ export const exportMonthExcel = (report, { L, categoryById, sourceById }) => {
     const s = [[L.monthSummary, report.monthKey], [], [L.incomeSection, ""]];
     report.income.bySource.filter((x) => x.amount).forEach((x) => s.push([x.name, x.amount]));
     s.push([L.totalIncome, report.income.total], [], [L.bankSection, ""]);
-    s.push([L.bankOpening, bank.opening], [L.bankIncomeIn, bank.income], [L.bankWithdrawn, bank.withdrawals], [L.bankLeft, bank.closing], [], [L.walletSection, ""]);
+    s.push([L.bankOpening, bank.opening], [L.bankIncomeIn, bank.income], [L.bankWithdrawn, bank.withdrawals], [L.bankExpense, bank.expense || 0], [L.bankLeft, bank.closing], [], [L.walletSection, ""]);
     s.push([L.walletOpening, wallet.opening], [L.walletWithdrawn, wallet.withdrawals], [L.walletOtherIn, wallet.inflow]);
     report.inflow.bySource.filter((x) => x.amount).forEach((x) => s.push([`   ${x.name}`, x.amount]));
     s.push([L.walletIncomeIn, wallet.income], [L.walletLoanIn, wallet.loanIn], [L.walletLoanOut, wallet.loanOut], [L.adjustment, wallet.adjustment], [L.walletExpense, wallet.expense], [L.walletClosing, wallet.closing], []);
