@@ -3,7 +3,8 @@ import Panel from "../../Components/Panel";
 import useSite from "../../Hooks/useSite";
 
 // Count the notes in your wallet and compare with the closing balance
-const CashCountPanel = ({ report, onSave }) => {
+// part: "checks" = only the data checks box, "count" = only the cash count box
+const CashCountPanel = ({ report, onSave, part }) => {
     const { L, fmt } = useSite();
     const { denominations, notes, coins } = report.cashCount;
     const [counts, setCounts] = useState({});
@@ -22,7 +23,7 @@ const CashCountPanel = ({ report, onSave }) => {
 
     return (
         <div className="space-y-3">
-            <Panel title={L.dataChecks}>
+            {part !== "count" && <Panel title={L.dataChecks}>
                 <table className="w-full border-collapse text-[13px]">
                     <tbody>
                         <tr>
@@ -45,9 +46,9 @@ const CashCountPanel = ({ report, onSave }) => {
                         </tr>
                     </tbody>
                 </table>
-            </Panel>
+            </Panel>}
 
-            <Panel title={L.cashCount}>
+            {part !== "checks" && <Panel title={L.cashCount}>
                 <table className="xl-table">
                     <thead>
                         <tr>
@@ -107,7 +108,7 @@ const CashCountPanel = ({ report, onSave }) => {
                         {L.saveCount}
                     </button>
                 </div>
-            </Panel>
+            </Panel>}
         </div>
     );
 };

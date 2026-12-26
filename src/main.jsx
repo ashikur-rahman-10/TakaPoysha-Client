@@ -14,7 +14,7 @@ ReactDOM.createRoot(document.getElementById("root")).render(
             <AuthProvider>
                 <SiteProvider>
                     <App></App>
-                    <Toaster position="top-right"></Toaster>
+                    <Toaster position="top-center"></Toaster>
                 </SiteProvider>
             </AuthProvider>
         </BrowserRouter>

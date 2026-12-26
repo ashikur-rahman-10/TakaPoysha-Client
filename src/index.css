@@ -32,6 +32,16 @@ body {
     @apply w-full bg-transparent px-1 py-0.5 outline-none focus:bg-base-100 focus:ring-1 focus:ring-primary rounded-sm;
 }
 
+/* The Total row stays at the bottom while the rows above it scroll */
+@media screen {
+    .xl-foot td {
+        @apply bg-base-200;
+        position: sticky;
+        bottom: 0;
+        z-index: 10;
+    }
+}
+
 /* Export PDF = browser print (Save as PDF). Keep it clean and in color. */
 @media print {
     @page {
@@ -96,10 +106,24 @@ body {
         font-size: 14px;
     }
     /* 16px stops iPhone from zooming in when a field is focused */
-    input:not([type="checkbox"]):not([type="radio"]),
-    select,
+    input:not([type="checkbox"]):not([type="radio"]):not(.month-report *),
+    select:not(.month-report *),
     textarea {
         font-size: 16px !important;
+    }
+
+    .month-report .modal-box input,
+    .month-report .modal-box select {
+        font-size: 16px !important;
+    }
+
+    /* Month report keeps its earlier, compact look on phones */
+    .month-report {
+        font-size: 13px;
+    }
+    .month-report .xl-table .btn-xs {
+        min-height: 1.5rem;
+        min-width: 0;
     }
 
     /* .xl-cards: every table row becomes a card. data-label is the small title of a cell. */
@@ -165,11 +189,14 @@ body {
 
 /* tablet / small laptop: tighter cells so list tables fit without sideways scrolling */
 @media screen and (min-width: 768px) and (max-width: 1279px) {
-    .xl-cards th {
+    .xl-cards th,
+    .xl-tight th {
         white-space: normal;
     }
     .xl-cards th,
-    .xl-cards td {
+    .xl-cards td,
+    .xl-tight th,
+    .xl-tight td {
         padding-left: 0.25rem;
         padding-right: 0.25rem;
     }

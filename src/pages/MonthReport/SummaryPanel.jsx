@@ -16,7 +16,7 @@ const Table = ({ children }) => (
 );
 
 // Income, Bank, Wallet, Savings, focus category and category breakdown
-const SummaryPanel = ({ report, onSave }) => {
+const SummaryPanel = ({ report, onSave, afterWallet }) => {
     const { L, fmt, nameOf } = useSite();
     const [adj, setAdj] = useState({ amount: 0, note: "" });
     const [bankAdj, setBankAdj] = useState({ amount: 0, note: "" });
@@ -56,7 +56,7 @@ const SummaryPanel = ({ report, onSave }) => {
 
     return (
         <div className="space-y-3">
-            <Panel title={L.incomeSection}>
+            <Panel title={L.incomeSummary}>
                 <Table>
                     {incomeRows.length === 0 && <Row label={L.noData}>-</Row>}
                     {incomeRows.map((s) => (
@@ -172,6 +172,8 @@ const SummaryPanel = ({ report, onSave }) => {
                     </Row>
                 </Table>
             </Panel>
+
+            {afterWallet}
 
             {(report.accounts || []).length > 0 && (
                 <Panel title={L.accountsSection}>

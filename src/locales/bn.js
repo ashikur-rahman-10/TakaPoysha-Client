@@ -130,6 +130,7 @@ const bn = {
     addsToWallet: "ওয়ালেটে যোগ হবে",
     groups: { earned: "উপার্জন", family: "পরিবার", savings: "সঞ্চয়", loan: "ঋণ", other: "অন্যান্য" },
     monthReport: "মাসিক রিপোর্ট",
+    incomeSummary: "আয়ের সারসংক্ষেপ",
     monthSummary: "মাসের সারসংক্ষেপ",
     opening: "শুরুর ব্যালেন্স",
     adjustment: "সমন্বয় (+/-)",

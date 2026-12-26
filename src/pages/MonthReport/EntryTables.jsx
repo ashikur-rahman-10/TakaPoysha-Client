@@ -43,7 +43,14 @@ const EditCell = ({ value, onCommit, type = "text", className = "", label }) => 
 
 // Entries of one type for the month, Excel-like. Click a cell to change it right here.
 // type = "expense" | "income" | "withdrawal" (bank -> wallet) | "inflow" (other cash in) | "loan"
-const EntryTables = ({ type, rows, total, onEdit, onPatch }) => {
+// fill: on a wide screen the panel is as tall as the columns beside it, and its rows scroll inside
+const FILL = {
+    panel: "min-[1800px]:absolute min-[1800px]:inset-x-0 min-[1800px]:top-0 min-[1800px]:max-h-full min-[1800px]:flex min-[1800px]:flex-col",
+    body: "min-[1800px]:flex min-[1800px]:flex-col min-[1800px]:min-h-0",
+    scroll: "xl:max-h-[75vh] min-[1800px]:flex-1 min-[1800px]:min-h-0 min-[1800px]:max-h-none print:!max-h-none",
+};
+
+const EntryTables = ({ type, rows, total, onEdit, onPatch, fill = false }) => {
     const { L, categoryById, sourceById, activeCategories, incomeSources, inflowSources, fmt, settings } = useSite();
     const isExpense = type === "expense";
     const isLoanTable = type === "loan"; // every loan entry of the month: type + person
@@ -70,9 +77,9 @@ const EntryTables = ({ type, rows, total, onEdit, onPatch }) => {
     };
 
     return (
-        <Panel title={L[TITLE[type]]} className="min-w-0">
-          <div className="max-md:p-2 overflow-y-auto md:overflow-x-auto max-h-[70dvh] lg:max-h-[3000px] print:max-h-none print:overflow-visible">
-                <table className="xl-table xl-cards">
+        <Panel title={L[TITLE[type]]} className={`min-w-0 ${fill ? FILL.panel : ""}`} bodyClass={fill ? FILL.body : ""}>
+          <div className={`overflow-x-auto max-h-[60vh] print:max-h-none print:overflow-visible ${fill ? FILL.scroll : "lg:max-h-[3000px]"}`}>
+                <table className="xl-table xl-tight">
                     <thead className="sticky top-0 z-10">
                         <tr>
                             <th>{L.date}</th>
@@ -97,26 +104,26 @@ const EntryTables = ({ type, rows, total, onEdit, onPatch }) => {
                             const extra = [showTags && e.tags?.length ? e.tags.map((t) => `#${t}`).join(" ") : "", showPayment ? e.paymentMethod : ""].filter(Boolean).join(" · ");
                             return (
                                 <tr key={e._id}>
-                                    <td data-label={L.date} className="whitespace-nowrap md:min-w-[8.5rem] max-md:-order-2">
+                                    <td className="whitespace-nowrap min-w-[8.5rem]">
                                         <EditCell type="date" value={e.dateKey} label={L.date} onCommit={(v) => onPatch(e._id, { dateKey: v })}></EditCell>
                                     </td>
-                                    {isLoanTable && <td data-label={L.type} className="md:whitespace-nowrap">{L[LOAN_LABEL[e.type]]}</td>}
-                                    {isLoanTable && <td data-label={L.person} className="card-full">{e.person}</td>}
-                                    {hasRef && <td data-label={isExpense ? L.category : L.source} className="card-full" style={{ backgroundColor: ref ? `${ref.color}33` : undefined }}>{refSelect(e)}</td>}
-                                    <td data-label={isExpense ? L.description : L.note} className="card-full">
+                                    {isLoanTable && <td className="whitespace-nowrap">{L[LOAN_LABEL[e.type]]}</td>}
+                                    {isLoanTable && <td>{e.person}</td>}
+                                    {hasRef && <td style={{ backgroundColor: ref ? `${ref.color}33` : undefined }}>{refSelect(e)}</td>}
+                                    <td>
                                         <div className="flex items-center gap-1">
                                             {e.recurringId && <FaRedo className="shrink-0 opacity-50 text-[10px]" title={L.autoBadge}></FaRedo>}
                                             <EditCell value={e.description} label={isExpense ? L.description : L.note} onCommit={(v) => onPatch(e._id, { description: v })}></EditCell>
                                         </div>
                                         {extra && <div className="text-[11px] opacity-70 px-1">{extra}</div>}
                                     </td>
-                                    <td data-label={L.amount} className="xl-num md:min-w-[6rem] max-md:-order-1">
+                                    <td className="xl-num min-w-[6rem]">
                                         <div className="flex items-center justify-end">
                                             {isLoanTable && <span className="opacity-70">{LOAN_SIGN[e.type] > 0 ? "+" : "-"}</span>}
                                             <EditCell type="number" className="xl-num" value={e.amount} label={L.amount} onCommit={(v) => onPatch(e._id, { amount: v })}></EditCell>
                                         </div>
                                     </td>
-                                    <td className="card-full text-right md:text-center print:hidden">
+                                    <td className="text-center print:hidden">
                                         <button type="button" className="btn btn-ghost btn-xs" title={L.edit} onClick={() => onEdit(e)}>
                                             <FaEdit></FaEdit>
                                         </button>
@@ -126,12 +133,12 @@ const EntryTables = ({ type, rows, total, onEdit, onPatch }) => {
                         })}
                     </tbody>
                     {!isLoanTable && (
-                        <tfoot className="">
+                        <tfoot className="xl-foot">
                             <tr className="font-semibold bg-base-200">
-                                <td colSpan={hasRef ? 3 : 2} className="max-md:!hidden text-right">
+                                <td colSpan={hasRef ? 3 : 2} className="text-right">
                                     {L.total}
                                 </td>
-                                <td data-label={L.total} className="card-full xl-num">{fmt(total)}</td>
+                                <td className="xl-num">{fmt(total)}</td>
                                 <td className="print:hidden"></td>
                             </tr>
                         </tfoot>

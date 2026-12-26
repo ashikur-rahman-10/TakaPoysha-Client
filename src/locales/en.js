@@ -136,6 +136,7 @@ const en = {
     groups: { earned: "Earned", family: "Family", savings: "Savings", loan: "Loan", other: "Other" },
     // month report
     monthReport: "Month Report",
+    incomeSummary: "Income Summary",
     monthSummary: "Month Summary",
     opening: "Opening balance",
     adjustment: "Adjustment (+/-)",

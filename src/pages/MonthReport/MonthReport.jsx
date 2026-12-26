@@ -12,6 +12,7 @@ import CashCountPanel from "./CashCountPanel";
 import BudgetPanel from "../../Components/BudgetPanel";
 import api, { getErrorMessage } from "../../services/api";
 import useSite from "../../Hooks/useSite";
+import useMediaQuery from "../../Hooks/useMediaQuery";
 import { exportMonthExcel } from "../../utils/exportExcel";
 import { localizeMonth } from "../../utils/localize";
 import printAsPdf from "../../utils/print";
@@ -28,6 +29,7 @@ const MonthReport = () => {
     const [raw, setRaw] = useState(null);
     const [loading, setLoading] = useState(true);
     const [editing, setEditing] = useState(null);
+    const wide = useMediaQuery("(min-width: 1280px)");
 
     // silent = reload after a small edit without dimming the whole page
     const load = useCallback(async (silent = false) => {
@@ -75,16 +77,28 @@ const MonthReport = () => {
     const [y, m] = monthKey.split("-").map(Number);
     const title = new Date(y, m - 1, 1).toLocaleDateString(lang === "bn" ? "bn-BD" : "en-GB", { month: "long", year: "numeric" });
 
+    // wide screen: the charts sit under the income tables; smaller screens: at the bottom of the page
+    const charts = report && (
+        <>
+            <Panel title={L.categoryBreakdown} bodyClass="p-2">
+                <CategoryBarChart categories={report.categories}></CategoryBarChart>
+            </Panel>
+            <Panel title={L.dayWise} bodyClass="p-2">
+                <DayBarChart daily={report.daily}></DayBarChart>
+            </Panel>
+        </>
+    );
+
     return (
-        <div className="space-y-3">
+        <div className="month-report space-y-3">
             <div className="flex flex-wrap items-center gap-2 print:hidden">
-                <h1 className="text-xl font-semibold text-primary mr-2 w-full sm:w-auto">{L.monthReport}</h1>
+                <h1 className="text-xl font-semibold text-primary mr-2">{L.monthReport}</h1>
                 <button type="button" className="btn btn-outline btn-sm btn-square" onClick={() => setMonthKey(shiftMonth(monthKey, -1))}>
                     <FaChevronLeft></FaChevronLeft>
                 </button>
                 <input
                     type="month"
-                    className="input input-bordered input-sm flex-1 min-w-0 px-2 sm:px-3 sm:flex-none"
+                    className="input input-bordered input-sm"
                     value={monthKey}
                     onChange={(e) => e.target.value && setMonthKey(e.target.value)}
                     title={title}
@@ -95,12 +109,11 @@ const MonthReport = () => {
                 <button type="button" className="btn btn-ghost btn-sm" onClick={() => setMonthKey(today.slice(0, 7))}>
                     {L.thisMonth}
                 </button>
-                <div className="basis-full sm:hidden"></div>
-                <span className="hidden sm:inline ml-auto font-semibold">{title}</span>
-                <button type="button" className="btn btn-outline btn-sm gap-1 flex-1 sm:flex-none" disabled={!report} onClick={() => exportMonthExcel(report, { L, categoryById, sourceById })}>
+                <span className="ml-auto font-semibold">{title}</span>
+                <button type="button" className="btn btn-outline btn-sm gap-1" disabled={!report} onClick={() => exportMonthExcel(report, { L, categoryById, sourceById })}>
                     <FaFileExcel></FaFileExcel> {L.exportExcel}
                 </button>
-                <button type="button" className="btn btn-outline btn-sm gap-1 flex-1 sm:flex-none" disabled={!report} onClick={printAsPdf}>
+                <button type="button" className="btn btn-outline btn-sm gap-1" disabled={!report} onClick={printAsPdf}>
                     <FaFilePdf></FaFilePdf> {L.exportPdf}
                 </button>
             </div>
@@ -115,16 +128,19 @@ const MonthReport = () => {
             {report && (
                 <div className={loading ? "opacity-60 pointer-events-none" : ""}>
                     <div className="grid gap-3 grid-cols-1 xl:grid-cols-[minmax(0,1fr)_340px] xl:grid-rows-[auto_1fr] min-[1800px]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_340px] min-[1800px]:grid-rows-none xl:items-start">
-                        <EntryTables type="expense" rows={report.expenses} total={report.expense} onEdit={setEditing} onPatch={patchEntry}></EntryTables>
+                        <div className="min-w-0 min-[1800px]:relative min-[1800px]:self-stretch">
+                            <EntryTables fill type="expense" rows={report.expenses} total={report.expense} onEdit={setEditing} onPatch={patchEntry}></EntryTables>
+                        </div>
                         <div className="space-y-3 min-w-0">
                             <EntryTables type="income" rows={report.incomes} total={report.income.total} onEdit={setEditing} onPatch={patchEntry}></EntryTables>
                             <EntryTables type="withdrawal" rows={report.withdrawalList} total={report.withdrawals.total} onEdit={setEditing} onPatch={patchEntry}></EntryTables>
                             <EntryTables type="inflow" rows={report.inflowList} total={report.inflow.total} onEdit={setEditing} onPatch={patchEntry}></EntryTables>
                             {report.loanList.length > 0 && <EntryTables type="loan" rows={report.loanList} total={0} onEdit={setEditing} onPatch={patchEntry}></EntryTables>}
+                            {wide && charts}
                         </div>
                         <div className="space-y-3 min-w-0 order-first xl:order-last xl:col-start-2 xl:row-start-1 xl:row-span-2 min-[1800px]:col-start-3 min-[1800px]:row-span-1">
-                            <SummaryPanel report={report} onSave={saveMonth}></SummaryPanel>
-                            <CashCountPanel report={report} onSave={saveMonth}></CashCountPanel>
+                            <SummaryPanel report={report} onSave={saveMonth} afterWallet={<CashCountPanel part="count" report={report} onSave={saveMonth}></CashCountPanel>}></SummaryPanel>
+                            <CashCountPanel part="checks" report={report} onSave={saveMonth}></CashCountPanel>
                         </div>
                     </div>
 
@@ -134,14 +150,7 @@ const MonthReport = () => {
                         </div>
                     )}
 
-                    <div className="grid gap-3 grid-cols-1 lg:grid-cols-2 mt-3">
-                        <Panel title={L.categoryBreakdown} bodyClass="p-2">
-                            <CategoryBarChart categories={report.categories}></CategoryBarChart>
-                        </Panel>
-                        <Panel title={L.dayWise} bodyClass="p-2">
-                            <DayBarChart daily={report.daily}></DayBarChart>
-                        </Panel>
-                    </div>
+                    {!wide && <div className="grid gap-3 grid-cols-1 lg:grid-cols-2 mt-3">{charts}</div>}
                 </div>
             )}
 
