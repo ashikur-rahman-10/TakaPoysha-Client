@@ -11,6 +11,7 @@ import About from "./pages/About/About";
 import MonthReport from "./pages/MonthReport/MonthReport";
 import YearReport from "./pages/YearReport/YearReport";
 import Dashboard from "./pages/Dashboard/Dashboard";
+import FamilyPage from "./pages/FamilyPage/FamilyPage";
 import LoansPage from "./pages/LoansPage/LoansPage";
 
 const App = () => {
@@ -31,6 +32,7 @@ const App = () => {
                     <Route path="report/month" element={<MonthReport></MonthReport>}></Route>
                     <Route path="report/year" element={<YearReport></YearReport>}></Route>
                     <Route path="loans" element={<LoansPage></LoansPage>}></Route>
+                    <Route path="family" element={<FamilyPage></FamilyPage>}></Route>
                     <Route path="entries" element={<EntriesPage></EntriesPage>}></Route>
                     <Route path="settings" element={<Settings></Settings>}></Route>
                     <Route path="about" element={<About></About>}></Route>

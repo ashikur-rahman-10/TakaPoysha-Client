@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Link, NavLink, Outlet } from "react-router-dom";
-import { FaBars, FaCalendarAlt, FaChartPie, FaCog, FaInfoCircle, FaHandHoldingUsd, FaListUl, FaPlusCircle, FaSignOutAlt, FaTable } from "react-icons/fa";
+import { FaBars, FaCalendarAlt, FaChartPie, FaCog, FaInfoCircle, FaHandHoldingUsd, FaListUl, FaPlusCircle, FaSignOutAlt, FaTable, FaUsers } from "react-icons/fa";
 import BrandLogo from "./BrandLogo";
 import ThemeToggle from "./ThemeToggle";
 import LanguageToggle from "./LanguageToggle";
@@ -29,6 +29,7 @@ const Layout = () => {
         { to: "/report/month", label: L.monthReport, icon: <FaTable></FaTable> },
         { to: "/report/year", label: L.yearReport, icon: <FaCalendarAlt></FaCalendarAlt> },
         { to: "/loans", label: L.loans, icon: <FaHandHoldingUsd></FaHandHoldingUsd> },
+        { to: "/family", label: L.family, icon: <FaUsers></FaUsers> },
         { to: "/entries", label: L.entries, icon: <FaListUl></FaListUl> },
         { to: "/settings", label: L.settings, icon: <FaCog></FaCog> },
         { to: "/about", label: L.about, icon: <FaInfoCircle></FaInfoCircle> },

@@ -61,7 +61,7 @@ const AccountsManager = () => {
         }
     };
 
-    const list = accounts.filter((a) => showArchived || a.isActive);
+    const list = accounts.filter((a) => a.kind !== "family" && (showArchived || a.isActive));
 
     return (
         <div className="space-y-3">

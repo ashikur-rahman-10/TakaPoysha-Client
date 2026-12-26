@@ -106,7 +106,7 @@ const SiteProvider = ({ children }) => {
     const categories = useMemo(() => localizeList(rawCategories, lang), [rawCategories, lang]);
     const sources = useMemo(() => localizeList(rawSources, lang).map((s) => ({ ...s, kind: s.kind || "income" })), [rawSources, lang]);
     const accounts = useMemo(() => localizeList(rawAccounts, lang), [rawAccounts, lang]);
-    const activeAccounts = useMemo(() => accounts.filter((a) => a.isActive), [accounts]);
+    const activeAccounts = useMemo(() => accounts.filter((a) => a.isActive && a.kind !== "family"), [accounts]);
     const accountById = useMemo(() => Object.fromEntries(accounts.map((a) => [a._id, a])), [accounts]);
     const multiWallet = !!settings?.features?.multiWallet;
     // "wallet" / "bank" / an account id -> a readable name (used by transfers)

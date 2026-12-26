@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState, useCallback } from "react";
 import { useFieldArray, useForm, useWatch } from "react-hook-form";
 import { FaPlus, FaTrash } from "react-icons/fa";
 import toast from "react-hot-toast";
@@ -37,6 +37,16 @@ const EntryForm = ({ type, dateKey, onSaved }) => {
     const { L, lang, activeCategories, incomeSources, inflowSources, settings, fmt, activeAccounts, multiWallet } = useSite();
     const [accountId, setAccountId] = useState(""); // extra account used by these rows ("" = main Wallet / Bank)
     const { fbUser } = useAuth();
+    const [familyMoney, setFamilyMoney] = useState([]); // members whose money I hold: an expense can be paid with it
+    const loadFamily = useCallback(() => {
+        if (type !== "expense") return;
+        api.get("/family")
+            .then((res) => setFamilyMoney((res.data.data?.members || []).filter((m) => m.theirMoneyWithMe > 0)))
+            .catch(() => {}); // the form works without it
+    }, [type]);
+    useEffect(() => {
+        loadFamily();
+    }, [loadFamily]);
     const key = draftKey(fbUser?.uid, type);
     const showTags = !!settings?.extraFields?.tags;
     const showPayment = !!settings?.extraFields?.paymentMethod;
@@ -183,7 +193,7 @@ const EntryForm = ({ type, dateKey, onSaved }) => {
                 type,
                 dateKey,
                 rows: filled.map((r) => ({
-                    ...(accountId === "bank" ? (isExpense ? { fromBank: true } : {}) : accountId && multiWallet ? { accountId } : {}),
+                    ...(accountId.startsWith("family:") ? (isExpense ? { familyLinkId: accountId.slice(7) } : {}) : accountId === "bank" ? (isExpense ? { fromBank: true } : {}) : accountId && multiWallet ? { accountId } : {}),
                     ...(hasRef ? { [refField]: r.refId } : {}),
                     ...(isLoan ? { person: r.person.trim() } : {}),
                     description: (r.description || "").trim(),
@@ -197,6 +207,8 @@ const EntryForm = ({ type, dateKey, onSaved }) => {
             toast.success(L.rowsSaved.replace("{n}", res.data.data.count));
             reset({ rows: [emptyRow] });
             writeDraft(key, null);
+            if (accountId.startsWith("family:")) setAccountId("");
+            loadFamily();
             setDraftNote(false);
             if (onSaved) onSaved();
             warnBudget(filled);
@@ -227,6 +239,12 @@ const EntryForm = ({ type, dateKey, onSaved }) => {
                     <select className="select select-bordered select-sm" value={accountId} onChange={(e) => setAccountId(e.target.value)}>
                         <option value="">{isExpense ? L.wallet : L.mainWalletBank}</option>
                         {isExpense && <option value="bank">{L.bank}</option>}
+                        {isExpense &&
+                            familyMoney.map((m) => (
+                                <option key={m.id} value={`family:${m.id}`}>
+                                    {L.familyMoneyOf.replace("{name}", m.name)} ({fmt(m.theirMoneyWithMe)})
+                                </option>
+                            ))}
                         {multiWallet &&
                             activeAccounts.map((a) => (
                                 <option key={a._id} value={a._id}>

@@ -79,8 +79,8 @@ const EditEntryModal = ({ entry, onClose, onSaved }) => {
                 ...(refKind !== "none" ? { [refField]: data.refId } : {}),
                 ...(isLoan ? { person: data.person } : {}),
                 ...(isTransfer ? { fromAccount: data.fromAccount, toAccount: data.toAccount } : {}),
-                ...(!noAccount && (multiWallet || entry.accountId) ? { accountId: data.accountId === "bank" ? "" : data.accountId || "" } : {}),
-                ...(type === "expense" ? { fromBank: data.accountId === "bank" } : {}),
+                ...(!entry.familyKind && !noAccount && (multiWallet || entry.accountId) ? { accountId: data.accountId === "bank" ? "" : data.accountId || "" } : {}),
+                ...(!entry.familyKind && type === "expense" ? { fromBank: data.accountId === "bank" } : {}),
                 description: data.description,
                 amount: Number(data.amount),
                 note: data.note,
@@ -148,7 +148,7 @@ const EditEntryModal = ({ entry, onClose, onSaved }) => {
                         ))}
                     </div>
                 )}
-                {(type === "expense" || (!noAccount && (multiWallet || entry?.accountId) && acctList.length > 0)) && (
+                {!entry?.familyKind && (type === "expense" || (!noAccount && (multiWallet || entry?.accountId) && acctList.length > 0)) && (
                     <label className="form-control">
                         <span className="label-text mb-1">{type === "expense" ? L.paidFrom : L.paidFromAccount}</span>
                         <select className="select select-bordered select-sm" {...register("accountId")}>
