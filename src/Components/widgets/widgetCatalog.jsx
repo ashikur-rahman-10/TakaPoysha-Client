@@ -1,6 +1,7 @@
 import React from "react";
 import MonthlyOverviewTable from "../report/MonthlyOverviewTable";
 import { CategoryMatrix } from "../report/MatrixTables";
+import FamilyMoney from "../FamilyMoney";
 import {
     BalanceChart,
     CategoryPie,
@@ -102,6 +103,8 @@ export const WIDGETS = [
 
     { type: "tableMonthly", kind: "table", w: 4, title: (L) => L.tMonthly, render: ({ data }) => <MonthlyOverviewTable data={data}></MonthlyOverviewTable> },
     { type: "tableCategory", kind: "table", w: 4, title: (L) => L.tCategory, render: ({ data }) => <CategoryMatrix data={data}></CategoryMatrix> },
+    // family money: last by default, can be moved among the tables but not removed
+    { type: "familyMoney", kind: "table", w: 4, required: true, bare: true, title: (L) => L.family, render: ({ data }) => <FamilyMoney refresh={data}></FamilyMoney> },
 ];
 
 export const widgetByType = Object.fromEntries(WIDGETS.map((w) => [w.type, w]));
@@ -131,8 +134,11 @@ const DEFAULT_TYPES = [
     "chartCategoryShare",
     "tableMonthly",
     "tableCategory",
+    "familyMoney",
 ];
-const MINIMAL_TYPES = ["kpiIncome", "kpiExpense", "kpiSaved", "kpiTotalMoney", "chartIncomeExpense", "chartCategoryShare"];
+const MINIMAL_TYPES = ["kpiIncome", "kpiExpense", "kpiSaved", "kpiTotalMoney", "chartIncomeExpense", "chartCategoryShare", "familyMoney"];
 
+// a layout saved before a required widget existed gets it at the end
+export const withRequired = (list) => [...list, ...WIDGETS.filter((d) => d.required && !list.some((w) => w.type === d.type)).map((d) => makeWidget(d.type))];
 export const defaultLayout = () => DEFAULT_TYPES.map((t) => makeWidget(t));
 export const minimalLayout = () => MINIMAL_TYPES.map((t) => makeWidget(t));

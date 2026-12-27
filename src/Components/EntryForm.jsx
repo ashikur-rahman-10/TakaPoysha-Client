@@ -41,7 +41,12 @@ const EntryForm = ({ type, dateKey, onSaved }) => {
     const loadFamily = useCallback(() => {
         if (type !== "expense") return;
         api.get("/family")
-            .then((res) => setFamilyMoney((res.data.data?.members || []).filter((m) => m.theirMoneyWithMe > 0)))
+            .then((res) => {
+                const holding = (res.data.data?.members || []).filter((m) => m.theirMoneyWithMe > 0);
+                setFamilyMoney(holding);
+                // holding family money: it is the default, so the spend reaches them without an extra step
+                if (holding.length) setAccountId((current) => (current === "" ? `family:${holding[0].id}` : current));
+            })
             .catch(() => {}); // the form works without it
     }, [type]);
     useEffect(() => {
@@ -252,6 +257,11 @@ const EntryForm = ({ type, dateKey, onSaved }) => {
                                 </option>
                             ))}
                     </select>
+                    {isExpense && familyMoney.length > 0 && (
+                        <span className={`text-xs mt-1 ${accountId.startsWith("family:") ? "opacity-70" : "text-warning font-semibold"}`}>
+                            {accountId.startsWith("family:") ? L.familyShared : L.familyNotShared}
+                        </span>
+                    )}
                 </label>
             )}
             <datalist id="people-list">

@@ -6,7 +6,7 @@ import PrintHeader from "../../Components/PrintHeader";
 import StatementModal from "../../Components/StatementModal";
 import BudgetAlerts from "../../Components/BudgetAlerts";
 import AccountBalances from "../../Components/AccountBalances";
-import { WIDGETS, defaultLayout, makeWidget, minimalLayout, widgetByType } from "../../Components/widgets/widgetCatalog";
+import { WIDGETS, defaultLayout, makeWidget, minimalLayout, widgetByType, withRequired } from "../../Components/widgets/widgetCatalog";
 import api, { getErrorMessage } from "../../services/api";
 import useSite from "../../Hooks/useSite";
 import printAsPdf from "../../utils/print";
@@ -45,7 +45,7 @@ const Dashboard = () => {
             .then((res) => {
                 // drop widgets of an older version that no longer exist
                 const saved = (res.data.data?.widgets || []).filter((w) => widgetByType[w.type]);
-                setWidgets(saved.length ? saved : defaultLayout());
+                setWidgets(saved.length ? withRequired(saved) : defaultLayout());
             })
             .catch(() => setWidgets(defaultLayout()));
     }, []);
@@ -181,9 +181,11 @@ const Dashboard = () => {
                     <option value="line">{L.chartLine}</option>
                 </select>
             )}
-            <button type="button" className="btn btn-ghost btn-xs text-error ml-auto" title={L.remove} onClick={() => remove(index)}>
-                <FaTimes></FaTimes>
-            </button>
+            {!def.required && (
+                <button type="button" className="btn btn-ghost btn-xs text-error ml-auto" title={L.remove} onClick={() => remove(index)}>
+                    <FaTimes></FaTimes>
+                </button>
+            )}
         </div>
     );
 
@@ -270,7 +272,13 @@ const Dashboard = () => {
     };
 
     // ---- tables: full width
-    const renderTables = (w, index, def) => (
+    const renderTables = (w, index, def) => def.bare ? (
+        // draws its own box (nothing at all when there is no data), so no panel around it
+        <div key={w.id} {...dnd(index, def)} className={`${editing ? "ring-1 ring-primary/40" : ""} ${dragClass(index)} min-w-0`}>
+            {editing && toolbar(w, index, def)}
+            {def.render({ data, L, config: w.config || {} })}
+        </div>
+    ) : (
         <div key={w.id} {...dnd(index, def)} className={`${editing ? "ring-1 ring-primary/40" : ""} ${dragClass(index)} min-w-0`}>
             <Panel title={def.title(L)}>
                 {editing && toolbar(w, index, def)}
@@ -347,7 +355,7 @@ const Dashboard = () => {
 
             {data && (
                 <div className={`space-y-3 ${loading ? "opacity-60" : ""}`}>
-                    <AccountBalances data={data}></AccountBalances>
+                    <AccountBalances data={data} onOpen={setStatement}></AccountBalances>
                     <div className="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-6 gap-2 md:gap-3">{section("kpi").map((x) => renderCards(x.w, x.index, x.def))}</div>
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">{section("chart").map((x) => renderCharts(x.w, x.index, x.def))}</div>
                     <div className="space-y-3">{section("table").map((x) => renderTables(x.w, x.index, x.def))}</div>

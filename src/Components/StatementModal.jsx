@@ -9,14 +9,14 @@ import { localizeList } from "../utils/localize";
 // Month-wise statement behind a dashboard box.
 // Some boxes need entries (income, other cash in, withdrawals, expense, a focus category): these are loaded from the server.
 // The others (savings, net cash flow, bank, wallet, total money ...) are built from the month numbers already on the screen.
-const SERVER_KINDS = ["income", "inflow", "withdrawal", "expense", "focus", "loan"];
+const SERVER_KINDS = ["income", "inflow", "withdrawal", "expense", "focus", "loan", "account"];
 const LOAN_LABEL = { lend: "loanGiven", repay_in: "loanBack", borrow: "loanTaken", repay_out: "loanRepaid" };
 const LOAN_SIGN = { lend: -1, repay_out: -1, repay_in: 1, borrow: 1 }; // effect on your wallet cash
 
 const Cell = ({ children, bold = false, className = "" }) => <td className={`xl-num ${bold ? "font-semibold" : ""} ${className}`}>{children}</td>;
 
 const StatementModal = ({ statement, data, onClose }) => {
-    const { L, lang, fmt, fmtDate } = useSite();
+    const { L, lang, fmt, fmtDate, categoryById, nameOf } = useSite();
     const [server, setServer] = useState(null);
     const [loading, setLoading] = useState(false);
     const [showDates, setShowDates] = useState(false);
@@ -33,6 +33,8 @@ const StatementModal = ({ statement, data, onClose }) => {
         setLoading(true);
         const params = { fromMonth: data.fromMonth, toMonth: data.toMonth, kind };
         if (statement.categoryId) params.categoryId = statement.categoryId;
+        if (statement.accountId) params.accountId = statement.accountId;
+        setServer(null); // never show the previous statement under the new title
         api.get("/reports/statement", { params })
             .then((res) => setServer(res.data.data))
             .catch((err) => toast.error(getErrorMessage(err)))
@@ -41,7 +43,7 @@ const StatementModal = ({ statement, data, onClose }) => {
 
     // month blocks coming from the server (groups can be filtered, e.g. only "family" sources)
     const blocks = useMemo(() => {
-        if (!server || !statement) return []; // the window is closed: nothing to show (this used to crash the page)
+        if (!server || !statement || server.kind !== kind || kind === "account") return []; // the window is closed: nothing to show (this used to crash the page)
         return server.months.map((m) => {
             let groups = localizeList(m.groups, lang).filter((g) => !statement.group || g.group === statement.group);
             if (kind === "loan") {
@@ -161,6 +163,56 @@ const StatementModal = ({ statement, data, onClose }) => {
     const showGroupRows = kind === "income" || kind === "inflow" || kind === "loan" || (kind === "expense" && showDates);
     const showItems = kind === "withdrawal" || ((kind === "income" || kind === "inflow" || kind === "focus" || kind === "loan") && showDates);
 
+    // one extra account: every entry that moved it, month by month, newest month first
+    const renderAccount = () => {
+        if (loading || !server || server.kind !== "account") {
+            return (
+                <div className="flex justify-center py-10">
+                    <span className="loading loading-spinner loading-lg text-primary"></span>
+                </div>
+            );
+        }
+        const signed = (n) => `${n > 0 ? "+" : n < 0 ? "-" : ""}${fmt(Math.abs(n))}`;
+        return (
+            <>
+                {[...server.months]
+                    .reverse()
+                    .filter((m) => m.items.length > 0) // months with no movement would only repeat the balance
+                    .map((m) => (
+                    <section key={m.monthKey} className="border border-base-300 rounded-box overflow-hidden mb-3">
+                        <div className="bg-base-200 px-3 py-1 font-semibold flex justify-between gap-2">
+                            <span>{monthLong(m.monthKey, lang)}</span>
+                            <span className={`xl-num ${neg(m.closing)}`}>
+                                {L.closingShort}: {fmt(m.closing)}
+                            </span>
+                        </div>
+                        <table className="w-full text-[13px]">
+                            <tbody>
+                                <tr className="opacity-70">
+                                    <td className="px-3 py-0.5">{L.openingShort}</td>
+                                    <td className="px-3 py-0.5 xl-num">{fmt(m.opening)}</td>
+                                </tr>
+                                {m.items.map((it) => {
+                                    const category = categoryById[it.categoryId];
+                                    return (
+                                        <tr key={it._id} className="border-t border-base-300">
+                                            <td className="px-3 py-1 break-words">{[fmtDate(it.dateKey), category && nameOf(category), it.description].filter(Boolean).join(" - ")}</td>
+                                            <td className={`px-3 py-1 xl-num font-semibold ${neg(it.signed)}`}>{signed(it.signed)}</td>
+                                        </tr>
+                                    );
+                                })}
+                            </tbody>
+                        </table>
+                    </section>
+                ))}
+                <div className="bg-primary text-primary-content px-3 py-2 rounded-box font-semibold flex justify-between">
+                    <span>{L.closingShort}</span>
+                    <span className="xl-num">{fmt(server.closing)}</span>
+                </div>
+            </>
+        );
+    };
+
     const renderBlocks = () => (
         <>
             {kind !== "withdrawal" && (
@@ -231,7 +283,7 @@ const StatementModal = ({ statement, data, onClose }) => {
 
     return (
         <Modal open={!!statement} title={statement ? `${statement.title} - ${data.fromMonth} / ${data.toMonth}` : ""} onClose={onClose} wide>
-            <div className="max-h-[60dvh] sm:max-h-[70vh] overflow-y-auto pr-1">{statement && (isServer ? renderBlocks() : renderDerived())}</div>
+            <div className="max-h-[60dvh] sm:max-h-[70vh] overflow-y-auto pr-1">{statement && (kind === "account" ? renderAccount() : isServer ? renderBlocks() : renderDerived())}</div>
             <div className="modal-action">
                 <button type="button" className="btn btn-sm" onClick={onClose}>
                     {L.close}
