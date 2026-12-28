@@ -5,6 +5,7 @@ import EditEntryModal from "../../Components/EditEntryModal";
 import api, { getErrorMessage } from "../../services/api";
 import useSite from "../../Hooks/useSite";
 import { monthRange } from "../../utils/dates";
+import { confirmAction } from "../../utils/confirm";
 
 const PAGE_SIZE = 50;
 const TYPE_BADGE = { expense: "badge-error", income: "badge-success", withdrawal: "badge-info", deposit: "badge-accent", transfer: "badge-secondary", inflow: "badge-warning", lend: "badge-neutral", repay_in: "badge-neutral", borrow: "badge-neutral", repay_out: "badge-neutral" };
@@ -72,7 +73,7 @@ const EntriesPage = () => {
     const refLabel = filters.type === "income" || filters.type === "inflow" ? L.source : filters.type === "" ? `${L.category} / ${L.source}` : L.category;
 
     const onDelete = async (entry) => {
-        if (!window.confirm(L.confirmDelete)) return;
+        if (!(await confirmAction(L, L.confirmDelete))) return;
         try {
             await api.delete(`/entries/${entry._id}`);
             toast.success(L.deletedMsg);
@@ -108,7 +109,7 @@ const EntriesPage = () => {
     const applyBulk = async () => {
         const ids = [...selected];
         if (ids.length === 0) return;
-        if (actionKind === "delete" && !window.confirm(L.bulkConfirmDelete.replace("{n}", ids.length))) return;
+        if (actionKind === "delete" && !(await confirmAction(L, L.bulkConfirmDelete.replace("{n}", ids.length)))) return;
         if (needsValue && !bulk.value) return toast.error(L.bulkAction);
         setApplying(true);
         try {
@@ -269,13 +270,8 @@ const EntriesPage = () => {
                 </div>
             )}
 
-            <label className="flex md:hidden items-center gap-2 px-1 text-sm">
-                <input type="checkbox" className="checkbox checkbox-sm" checked={allOnPage} onChange={toggleAll} />
-                {L.selectAllPage}
-            </label>
-
-            <div className="md:overflow-x-auto md:bg-base-100 md:border md:border-base-300 md:rounded-box">
-                <table className="xl-table xl-cards md:min-w-[640px]">
+            <div className="overflow-x-auto bg-base-100 border border-base-300 rounded-box">
+                <table className="xl-table min-w-[640px]">
                     <thead>
                         <tr>
                             <th className="w-8">
@@ -313,27 +309,27 @@ const EntriesPage = () => {
                                 const isLoanRow = !!e.person;
                                 const ref = e.type === "expense" ? categoryById[e.categoryId] : e.type === "withdrawal" || e.type === "deposit" || e.type === "transfer" || isLoanRow ? null : sourceById[e.sourceId];
                                 return (
-                                    <tr key={e._id} className={selected.has(e._id) ? "!bg-primary/10" : "max-md:!bg-base-100"}>
-                                        <td className="card-corner text-center">
-                                            <input type="checkbox" className="checkbox checkbox-sm md:checkbox-xs" aria-label={L.selectedCount.replace("{n}", 1)} checked={selected.has(e._id)} onChange={() => toggle(e._id)} />
+                                    <tr key={e._id} className={selected.has(e._id) ? "!bg-primary/10" : ""}>
+                                        <td className="text-center">
+                                            <input type="checkbox" className="checkbox checkbox-xs" aria-label={L.selectedCount.replace("{n}", 1)} checked={selected.has(e._id)} onChange={() => toggle(e._id)} />
                                         </td>
-                                        <td data-label={L.date} className="whitespace-nowrap">{fmtDate(e.dateKey)}</td>
-                                        <td data-label={L.type} className="md:text-center">
+                                        <td className="whitespace-nowrap">{fmtDate(e.dateKey)}</td>
+                                        <td className="text-center">
                                             <span className={`badge badge-sm ${TYPE_BADGE[e.type]}`}>{TYPE_LABEL[e.type] ? L[TYPE_LABEL[e.type]] : e.type}</span>
                                         </td>
-                                        <td data-label={`${L.category} / ${L.source}`} className="card-full" style={{ backgroundColor: ref ? `${ref.color}33` : undefined }}>{e.type === "transfer" ? `${placeName(e.fromAccount)} → ${placeName(e.toAccount)}` : isLoanRow ? e.person : ref?.name || "-"}
+                                        <td style={{ backgroundColor: ref ? `${ref.color}33` : undefined }}>{e.type === "transfer" ? `${placeName(e.fromAccount)} → ${placeName(e.toAccount)}` : isLoanRow ? e.person : ref?.name || "-"}
                                             {e.accountId && accountById[e.accountId] && <span className="badge badge-ghost badge-xs ml-1">{accountById[e.accountId].name}</span>}
                                             {e.fromBank && <span className="badge badge-ghost badge-xs ml-1">{L.bank}</span>}
                                         </td>
-                                        <td data-label={L.description} className={e.description ? "card-full" : "hidden md:table-cell"}>
+                                        <td className="min-w-[8rem]">
                                             {e.recurringId && <FaRedo className="inline mr-1 opacity-50 text-[10px]" title={L.autoBadge}></FaRedo>}
                                             {e.description}
                                         </td>
-                                        {showTags && <td data-label={L.tagsField} className={`text-xs ${e.tags?.length ? "" : "max-md:!hidden"}`}>{(e.tags || []).map((t) => `#${t}`).join(" ")}</td>}
-                                        {showPayment && <td data-label={L.paymentMethodField} className={`text-xs ${e.paymentMethod ? "" : "max-md:!hidden"}`}>{e.paymentMethod}</td>}
-                                        <td data-label={L.amount} className="xl-num max-md:text-base max-md:font-bold">{fmt(e.amount)}</td>
-                                        <td className="card-full">
-                                            <div className="flex gap-1 justify-end md:justify-center">
+                                        {showTags && <td className="text-xs">{(e.tags || []).map((t) => `#${t}`).join(" ")}</td>}
+                                        {showPayment && <td className="text-xs">{e.paymentMethod}</td>}
+                                        <td className="xl-num">{fmt(e.amount)}</td>
+                                        <td>
+                                            <div className="flex gap-1 justify-center">
                                                 {filters.deleted ? (
                                                     <button type="button" className="btn btn-ghost btn-xs" title={L.restore} onClick={() => onRestore(e)}>
                                                         <FaTrashRestore></FaTrashRestore>

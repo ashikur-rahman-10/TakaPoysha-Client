@@ -5,6 +5,7 @@ import Panel from "../../Components/Panel";
 import Modal from "../../Components/Modal";
 import api, { getErrorMessage } from "../../services/api";
 import useSite from "../../Hooks/useSite";
+import { confirmAction } from "../../utils/confirm";
 
 // Family members, the money shared with them, and giving / returning money.
 // action = { kind: "give" | "return", member, mine }   mine = true: my money comes back to me
@@ -207,7 +208,7 @@ const FamilyPage = () => {
                                 </button>
                             )}
                             {m.myMoneyWithThem === 0 && m.theirMoneyWithMe === 0 && (
-                                <button type="button" className="btn btn-ghost btn-sm text-error ml-auto" onClick={() => window.confirm(L.familyRemoveConfirm) && run(() => api.delete(`/family/${m.id}`))}>
+                                <button type="button" className="btn btn-ghost btn-sm text-error ml-auto" onClick={async () => (await confirmAction(L, L.familyRemoveConfirm)) && run(() => api.delete(`/family/${m.id}`))}>
                                     {L.remove}
                                 </button>
                             )}
@@ -233,7 +234,7 @@ const FamilyPage = () => {
                                 {h.kind === "spend" ? (
                                     <span className="w-8"></span>
                                 ) : (
-                                    <button type="button" className="btn btn-ghost btn-xs text-error" title={L.remove} onClick={() => window.confirm(L.familyUndoConfirm) && run(() => api.delete(`/family/actions/${h.group}`))}>
+                                    <button type="button" className="btn btn-ghost btn-xs text-error" title={L.remove} onClick={async () => (await confirmAction(L, L.familyUndoConfirm)) && run(() => api.delete(`/family/actions/${h.group}`))}>
                                         <FaTrash></FaTrash>
                                     </button>
                                 )}

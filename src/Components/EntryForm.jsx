@@ -275,8 +275,8 @@ const EntryForm = ({ type, dateKey, onSaved }) => {
                 ))}
             </datalist>
 
-            <div className="md:overflow-x-auto">
-                <table className="xl-table xl-cards md:min-w-[560px]">
+            <div className="overflow-x-auto">
+                <table className="xl-table min-w-[720px] md:min-w-[560px]">
                     <thead>
                         <tr>
                             <th className="w-10">#</th>
@@ -295,17 +295,14 @@ const EntryForm = ({ type, dateKey, onSaved }) => {
                             const errs = formState.errors.rows?.[index];
                             return (
                                 <tr key={field.id}>
-                                    <td className="card-full text-center font-semibold opacity-70">
-                                        <span className="md:hidden">#</span>
-                                        {index + 1}
-                                    </td>
+                                    <td className="text-center opacity-70">{index + 1}</td>
                                     {perRowDate && (
-                                        <td data-label={L.rowDate} className="card-full">
+                                        <td>
                                             <input type="date" className="xl-input" {...register(`rows.${index}.dateKey`)} />
                                         </td>
                                     )}
                                     {hasRef && (
-                                        <td data-label={isExpense ? L.category : L.source} className={`card-full ${errs?.refId ? "bg-error/20" : ""}`}>
+                                        <td className={`${errs?.refId ? "bg-error/20" : ""}`}>
                                             <select className="xl-input" {...register(`rows.${index}.refId`)}>
                                                 <option value="">{refPlaceholder}</option>
                                                 {options.map((o) => (
@@ -317,11 +314,11 @@ const EntryForm = ({ type, dateKey, onSaved }) => {
                                         </td>
                                     )}
                                     {isLoan && (
-                                        <td data-label={L.person} className={`card-full ${errs?.person ? "bg-error/20" : ""}`}>
+                                        <td className={`${errs?.person ? "bg-error/20" : ""}`}>
                                             <input className="xl-input" list="people-list" autoComplete="off" {...register(`rows.${index}.person`)} />
                                         </td>
                                     )}
-                                    <td data-label={isExpense ? L.description : L.note} className="card-full">
+                                    <td>
                                         <input
                                             className="xl-input"
                                             list={listId}
@@ -330,12 +327,12 @@ const EntryForm = ({ type, dateKey, onSaved }) => {
                                         />
                                     </td>
                                     {showTags && (
-                                        <td data-label={L.tagsField} className={showPayment ? "" : "card-full"}>
+                                        <td>
                                             <input className="xl-input" placeholder={L.tagsPlaceholder} title={L.tagsHelp} autoComplete="off" {...register(`rows.${index}.tags`)} />
                                         </td>
                                     )}
                                     {showPayment && (
-                                        <td data-label={L.paymentMethodField} className={showTags ? "" : "card-full"}>
+                                        <td>
                                             <select className="xl-input" {...register(`rows.${index}.paymentMethod`)}>
                                                 <option value="">-</option>
                                                 {paymentMethods.map((m) => (
@@ -346,7 +343,7 @@ const EntryForm = ({ type, dateKey, onSaved }) => {
                                             </select>
                                         </td>
                                     )}
-                                    <td data-label={L.amount} className={`card-full ${errs?.amount ? "bg-error/20" : ""}`}>
+                                    <td className={`${errs?.amount ? "bg-error/20" : ""}`}>
                                         <input
                                             type="number"
                                             step="any"
@@ -373,10 +370,10 @@ const EntryForm = ({ type, dateKey, onSaved }) => {
                     </tbody>
                     <tfoot>
                         <tr>
-                            <td colSpan={2 + (perRowDate ? 1 : 0) + (hasRef || isLoan ? 1 : 0) + (showTags ? 1 : 0) + (showPayment ? 1 : 0)} className="max-md:!hidden text-right font-semibold">
+                            <td colSpan={2 + (perRowDate ? 1 : 0) + (hasRef || isLoan ? 1 : 0) + (showTags ? 1 : 0) + (showPayment ? 1 : 0)} className="text-right font-semibold">
                                 {L.total}
                             </td>
-                            <td data-label={L.total} className="card-full xl-num font-semibold">{fmt(total)}</td>
+                            <td className="xl-num font-semibold">{fmt(total)}</td>
                             <td></td>
                         </tr>
                     </tfoot>

@@ -5,6 +5,7 @@ import toast from "react-hot-toast";
 import Modal from "./Modal";
 import api, { getErrorMessage } from "../services/api";
 import useSite from "../Hooks/useSite";
+import { confirmAction } from "../utils/confirm";
 
 const TYPES = [
     { type: "expense", label: "expense" },
@@ -76,7 +77,7 @@ const RecurringManager = () => {
     };
 
     const onDelete = async (item) => {
-        if (!window.confirm(`${L.confirmDelete}\n${L.recurringDeleteHelp}`)) return;
+        if (!(await confirmAction(L, `${L.confirmDelete} ${L.recurringDeleteHelp}`))) return;
         try {
             await api.delete(`/recurring/${item._id}`);
             toast.success(L.deletedMsg);

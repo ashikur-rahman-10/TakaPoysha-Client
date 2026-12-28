@@ -56,7 +56,7 @@ const FamilyMoney = ({ refresh }) => {
                             </div>
                         ))}
                     </div>
-                    <div className="border-t border-base-300 max-h-96 overflow-y-auto">
+                    <div className="border-t border-base-300 max-h-64 overflow-y-auto print:max-h-none print:overflow-visible">
                         {byMonth(money.entries).map(([monthKey, month], i) => (
                             <details key={monthKey} open={i === 0} className="border-b border-base-300 last:border-b-0">
                                 <summary className="cursor-pointer select-none bg-base-200 px-3 py-1.5 text-sm">

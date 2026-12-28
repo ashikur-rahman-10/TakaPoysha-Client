@@ -6,7 +6,7 @@ import PrintHeader from "../../Components/PrintHeader";
 import StatementModal from "../../Components/StatementModal";
 import BudgetAlerts from "../../Components/BudgetAlerts";
 import AccountBalances from "../../Components/AccountBalances";
-import { WIDGETS, defaultLayout, makeWidget, minimalLayout, widgetByType, withRequired } from "../../Components/widgets/widgetCatalog";
+import { WIDGETS, defaultLayout, makeWidget, minimalLayout, widgetByType, fromSaved, toSaved } from "../../Components/widgets/widgetCatalog";
 import api, { getErrorMessage } from "../../services/api";
 import useSite from "../../Hooks/useSite";
 import printAsPdf from "../../utils/print";
@@ -44,8 +44,8 @@ const Dashboard = () => {
         api.get("/dashboard-layout")
             .then((res) => {
                 // drop widgets of an older version that no longer exist
-                const saved = (res.data.data?.widgets || []).filter((w) => widgetByType[w.type]);
-                setWidgets(saved.length ? withRequired(saved) : defaultLayout());
+                const saved = fromSaved(res.data.data?.widgets || []);
+                setWidgets(saved.length ? saved : defaultLayout());
             })
             .catch(() => setWidgets(defaultLayout()));
     }, []);
@@ -132,7 +132,7 @@ const Dashboard = () => {
 
     const saveLayout = async (list) => {
         try {
-            await api.put("/dashboard-layout", { widgets: list });
+            await api.put("/dashboard-layout", { widgets: toSaved(list) });
             toast.success(L.layoutSaved);
         } catch (err) {
             toast.error(getErrorMessage(err));
@@ -181,11 +181,9 @@ const Dashboard = () => {
                     <option value="line">{L.chartLine}</option>
                 </select>
             )}
-            {!def.required && (
-                <button type="button" className="btn btn-ghost btn-xs text-error ml-auto" title={L.remove} onClick={() => remove(index)}>
-                    <FaTimes></FaTimes>
-                </button>
-            )}
+            <button type="button" className="btn btn-ghost btn-xs text-error ml-auto" title={L.remove} onClick={() => remove(index)}>
+                <FaTimes></FaTimes>
+            </button>
         </div>
     );
 
@@ -329,7 +327,7 @@ const Dashboard = () => {
                 <div className="bg-base-100 border border-primary/40 rounded-box p-3 flex flex-wrap items-center gap-2 print:hidden">
                     <select className="select select-bordered select-sm w-full sm:w-auto" value={pick} onChange={(e) => add(e.target.value)}>
                         <option value="">{L.pickWidget}</option>
-                        {WIDGETS.map((w) => (
+                        {WIDGETS.filter((w) => !w.autoAdd || !widgets.some((x) => x.type === w.type)).map((w) => (
                             <option key={w.type} value={w.type}>
                                 {w.title(L)}
                             </option>

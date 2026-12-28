@@ -103,8 +103,8 @@ export const WIDGETS = [
 
     { type: "tableMonthly", kind: "table", w: 4, title: (L) => L.tMonthly, render: ({ data }) => <MonthlyOverviewTable data={data}></MonthlyOverviewTable> },
     { type: "tableCategory", kind: "table", w: 4, title: (L) => L.tCategory, render: ({ data }) => <CategoryMatrix data={data}></CategoryMatrix> },
-    // family money: last by default, can be moved among the tables but not removed
-    { type: "familyMoney", kind: "table", w: 4, required: true, bare: true, title: (L) => L.family, render: ({ data }) => <FamilyMoney refresh={data}></FamilyMoney> },
+    // family money: last by default, can be moved among the tables, removed and added again
+    { type: "familyMoney", kind: "table", w: 4, autoAdd: true, bare: true, title: (L) => L.familyWidget, render: ({ data }) => <FamilyMoney refresh={data}></FamilyMoney> },
 ];
 
 export const widgetByType = Object.fromEntries(WIDGETS.map((w) => [w.type, w]));
@@ -138,7 +138,16 @@ const DEFAULT_TYPES = [
 ];
 const MINIMAL_TYPES = ["kpiIncome", "kpiExpense", "kpiSaved", "kpiTotalMoney", "chartIncomeExpense", "chartCategoryShare", "familyMoney"];
 
-// a layout saved before a required widget existed gets it at the end
-export const withRequired = (list) => [...list, ...WIDGETS.filter((d) => d.required && !list.some((w) => w.type === d.type)).map((d) => makeWidget(d.type))];
+// Widgets marked autoAdd also appear in layouts saved before they existed. So that removing one stays removed,
+// the saved layout keeps a hidden marker for it.
+export const fromSaved = (saved) => {
+    const list = saved.filter((w) => widgetByType[w.type] && !w.config?.hidden);
+    const missing = WIDGETS.filter((d) => d.autoAdd && !saved.some((w) => w.type === d.type)).map((d) => makeWidget(d.type));
+    return list.length ? [...list, ...missing] : [];
+};
+export const toSaved = (list) => [
+    ...list,
+    ...(list.length ? WIDGETS.filter((d) => d.autoAdd && !list.some((w) => w.type === d.type)).map((d) => ({ ...makeWidget(d.type), config: { hidden: true } })) : []),
+];
 export const defaultLayout = () => DEFAULT_TYPES.map((t) => makeWidget(t));
 export const minimalLayout = () => MINIMAL_TYPES.map((t) => makeWidget(t));

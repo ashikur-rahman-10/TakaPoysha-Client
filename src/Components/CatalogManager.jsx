@@ -6,6 +6,7 @@ import Modal from "./Modal";
 import api, { getErrorMessage } from "../services/api";
 import useSite from "../Hooks/useSite";
 import { pickName } from "../utils/localize";
+import { confirmAction } from "../utils/confirm";
 
 // One manager for Expense Categories and for the two kinds of sources.
 //   kind="category"                      expense categories
@@ -80,7 +81,7 @@ const CatalogManager = ({ kind, sourceKind = "income" }) => {
     };
 
     const onDelete = async (item) => {
-        if (!window.confirm(L.confirmDelete)) return;
+        if (!(await confirmAction(L, L.confirmDelete))) return;
         try {
             const res = await api.delete(`${endpoint}/${item._id}`);
             toast.success(res.data.data.archived ? L.archivedMsg : L.deletedMsg);

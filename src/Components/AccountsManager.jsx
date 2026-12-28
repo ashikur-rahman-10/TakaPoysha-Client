@@ -4,6 +4,7 @@ import toast from "react-hot-toast";
 import api, { getErrorMessage } from "../services/api";
 import useSite from "../Hooks/useSite";
 import Modal from "./Modal";
+import { confirmAction } from "../utils/confirm";
 
 const KINDS = ["mobile", "bank", "cash", "card", "other"];
 const KIND_LABEL = { mobile: "accKindMobile", bank: "accKindBank", cash: "accKindCash", card: "accKindCard", other: "accKindOther" };
@@ -51,7 +52,7 @@ const AccountsManager = () => {
     };
 
     const remove = async (item) => {
-        if (!window.confirm(L.accountDeleteConfirm)) return;
+        if (!(await confirmAction(L, L.accountDeleteConfirm))) return;
         try {
             const res = await api.delete(`/accounts/${item._id}`);
             if (res.data.data.archived) toast(L.accountArchived);
