@@ -178,6 +178,7 @@ body {
     .xl-cards .xl-input {
         @apply border border-base-300 bg-base-100 px-2;
         min-height: 2.5rem;
+        scroll-margin-bottom: 5rem; /* not under the sticky Add row / Save bar */
     }
 }
 

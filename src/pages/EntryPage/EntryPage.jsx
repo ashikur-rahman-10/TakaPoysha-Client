@@ -42,9 +42,9 @@ const EntryPage = () => {
                         {L.today}
                     </button>
                 )}
-                <div role="tablist" className="grid grid-cols-3 gap-1 w-full sm:flex sm:flex-wrap sm:w-auto sm:ml-auto tabs tabs-wrap tabs-boxed bg-base-100">
+                <div role="tablist" className="tabs tabs-boxed bg-base-100 flex flex-nowrap overflow-x-auto gap-1 w-full min-w-0 sm:flex-wrap sm:w-auto sm:ml-auto">
                     {tabs.map((t) => (
-                        <button key={t.type} type="button" role="tab" className={`tab h-auto min-h-9 leading-tight py-1 ${type === t.type ? "tab-active" : ""}`} onClick={() => setType(t.type)}>
+                        <button key={t.type} type="button" role="tab" className={`tab h-auto min-h-9 shrink-0 whitespace-nowrap py-1 ${type === t.type ? "tab-active" : ""}`} onClick={() => setType(t.type)}>
                             {L[t.label]}
                         </button>
                     ))}
